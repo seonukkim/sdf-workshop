@@ -1,5 +1,5 @@
 {
-  // TrustMyChef workshop prototype → https://sdf.seonukkim.com
+  // TrustMyChef prototype, https://sdf.seonukkim.com
   "name": "trustmychef-sdf",
   "main": "src/worker.js",
   "compatibility_date": "2026-09-01",

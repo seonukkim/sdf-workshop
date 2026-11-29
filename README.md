@@ -1,84 +1,71 @@
-# TrustMyChef · Instant Booking Workshop Prototype
+# TrustMyChef prototype
 
-**Live:** https://sdf.seonukkim.com · **Repo:** https://github.com/seonukkim/sdf-workshop · SDF26F Team B (Service Design Fundamentals, UNIST)
+**Live:** https://sdf.seonukkim.com  
+**Repo:** https://github.com/seonukkim/sdf-workshop  
+SDF26F Team B, Service Design Fundamentals, UNIST
 
-A Wizard-of-Oz prototype for the co-design workshop. Today is your anniversary, you forgot to book, your first choice in Ulsan is full and you can only walk. Pick nearby restaurants (who recommended them is shown), ask them all at once by Instagram DM or AI call, and **the first one to say Yes gets your booking**. Sending requests comes with **TrustMyChef Pass (₩2,500/month)**; the info and the map stay free. The test asks “Would you subscribe?” after booking, when people move on to the rating, and nothing is charged. All owner replies are simulated in the browser. No restaurant is contacted and no payment happens.
+The final prototype, built from the Figma page **Persona × UI | 11/24** (file *Service Design Fundamentals*). Seonhyeok follows chefs and the kitchens they trained in; Chef Song runs a twelve-seat bistro and gets table requests in DM. The app does three things from the Figma board: a map of places and dishes from chefs' videos, chef backgrounds with their sources ("From Restaurant A"), and asking several places for a table at once. On top of the board, owners can write a few lines of their own career and see which places from the same kitchen are already listed.
 
-## Pages
+## Screens
 
-| URL | What it is |
-|---|---|
-| `/` | The prototype: 0 Situation → 1 Choose & send → 2 Wait → 3 Booked. Phones get the mobile app; wide screens (≥ 1100px) get the **presenter split view**: phone on the left, live “how it works” diagram + QR on the right. |
-| `/rate` | Phone survey (quantitative, 3–5 min with the prototype): consent + group (1, 2, 3, 4, Teaching) → about you → place 4 items on **one 2×2**: “How convenient is it?” × “Would you pay for it?” (1–10). Items: screen 1, screen 2, screen 3, the whole service with the Pass. Every question is required. |
-| `/results/` | Team dashboard (needs the results key every time the page loads). It re-reads the answers every 10 seconds (“Live”). It opens with **At a glance** (answers over time, subscribe after booking, average per screen, would-pay spread, time taken) and **Compare by** group, gender, age, affiliation, meals out and apps. Every answer is listed with the time it was recorded (KST) and can be ticked and deleted (for test runs): the quadrant chart, means ± SD, share per quadrant, subscribe answers after booking (yes / maybe / no), profile breakdown, prototype behaviour, CSV export, delete all. Open as `/results/#key=YOUR_KEY` (the key is removed from the address bar after loading). |
-| `/board/` | Design board: research (Tabelog, Baemin, Coupang Eats), principles, tokens, grid, components, live screens, Wizard-of-Oz setup, validation plan, copy guide. |
-
-## Running the workshop (no slides, just the big screen)
-
-Open **https://sdf.seonukkim.com/?fac=1** on the 16:9 big screen (the presenter PC). `?fac=1` makes that tab the facilitator: it stays on through reloads, and `?fac=0` turns it off. Wide screens show a fixed 16:9 canvas that scales to fill the screen: the phone on the left, the explanation on the right, a QR code, and **six step buttons** you can click at any time:
-
-| Step | What the big screen shows | Where answers come from |
+| Path | Screen | Figma frame (KO / EN) |
 |---|---|---|
-| 0 Situation | Forgot the anniversary · first choice full · walking only, and the idea | – |
-| 1 Choose · 2 Wait · 3 Booked | The 3 main features, with a live diagram of who we asked, what each owner sees and who said Yes first | – |
-| 4 Quant | Big QR + “try it, answer ‘Would you subscribe? ₩2,500/month’, rate each screen on one 2×2”. When a phone finishes, it says “Now look at the big screen”. | **Online**: each person’s phone (saved) |
-| 5 Qual | Guided paper part with a timer: ① ideas for each feature, with the Choose · Wait · Booked screens shown (7 min) → ② two “what if” questions (3 min) → ③ place the post-its on the A3 2×2, deciding together with your group (8 min) | **Offline**: A3 + post-its → photos → affinity diagram |
+| `/` | Explore map, Videos tab, pin card, Trained at tab | 837:96, 837:220, 837:346, 837:520, 837:616, 837:728 / 840:94 to 840:735 |
+| `/place/:id` | Place page (video place or chef place) | 837:464, 837:843 / 840:471, 840:850 |
+| `/book` | 1 conditions sheet | 837:888 / 840:895 |
+| `/book/choose` | 2 pick up to three places | 837:929, 837:1021 / 840:936, 840:1028 |
+| `/book/wait` | 4 replies coming in, 5 pick one | 837:1123, 837:1185 / 840:1130, 840:1192 |
+| `/book/done` | 6 booked | 837:1246 / 840:1253 |
+| `/owner` | Owner gets the request in DM | 837:1736 / 840:1742 |
+| `/owner/profile` | Owner writes his career, sees the guest view and the other places from the same kitchen | not on the board |
+| `/origin/:id` | Places by chefs from one kitchen (for example `/origin/a`) | not on the board |
+| `/home`, `/bookings`, `/me`, `/search` | Tabs and search | not on the board |
 
-Only the facilitator tab shows the **floating toolbar** (below the canvas): **Next screen** (walks everything without answers), Start over, **Results** (hidden until you click it; asks for the results key), **Results page ↗**, and the facilitator menu (What-if modes, speed, agenda, links). There is no delete button on the big screen. **Nothing done in facilitator mode is saved.** Every other device, including laptops and tablets, is a participant: required answers are checked and saved.
+Screens that are not on the board reuse the board's parts (rows, chips, sheets, buttons, the 88 px answer card) and its colours and type (Noto Sans KR, `#CC4410`, `#1D2B42`).
 
-On a phone, the facilitator settings open by **pressing and holding the TEST badge**. URL switches also work: `?outcome=bad|none|normal`, `?speed=fast`, `?lang=en|ko`, `?at=guyeong|samsan`.
+**Wide screens (1100 px and up)** show the phone next to the persona board. Each scene from "TrustMyChef에서는" has numbered buttons that move the phone to that screen, so the whole Persona × UI story can be shown without slides. Between 600 and 1099 px the phone is shown alone in a frame. Phones get the app full screen.
 
-**Language:** each phone or laptop starts in its own device language (Korean when the device’s first language is Korean, English for every other language), not by location. The big screen starts in English for the whole room. A tap on the language button is remembered on that device; a `?lang=en|ko` link applies to that page only. The results page follows the same rule but remembers its own choice, so it never changes the big screen.
+**Language:** Korean when the device language is Korean, English otherwise. The choice on the Me tab (or in the presenter view) is remembered on that device; `?lang=ko` or `?lang=en` applies to one page.
 
-Before the real session, clear rehearsal answers on the results page (tick the top box, then **Delete selected**).
+## What is real and what is an example
 
-## What is real and what is simulated
-
-- **Real:** 38 walkable restaurants in Guyeong-ri and Samsan from the HeXA Ulsan Info catalog (`info.seonukkim.com/api/catalog`): names, photos, addresses and categories. “Who recommended it” comes from Gourmet notes (gourmet.seonukkim.com) and other source lists. Walking minutes and routes come from OSRM foot routing on OpenStreetMap.
-- **Simulated:** the first choice being full, owner replies and their timing, DMs, AI calls, the subscription (₩2,500/month, asked but never charged), the 10-minute table hold. Every simulated reply is labeled in the UI.
-
-The **subscribe question** comes when someone taps **Next: Rate this test** on their booking (not as a sudden pop-up): “One quick question before you rate · Would you subscribe to this? ₩2,500/month”. It says it is only a test (nothing is charged) and asks them to answer as if it were real. The answer (yes / not sure / no) is saved and they go straight on to the rating; “Back to my booking” closes it without an answer. Going back from the rating to the booking (the survey’s back button or the browser’s) asks again with their current answer marked, so a wrong tap can be changed. The facilitator toolbar’s Next skips it so demos stay fast.
-
-## Data collected
-
-The survey collects only fields from our interview forms: gender, age (in full years), affiliation, meals out last month and apps used. It also stores the 1–10 ratings, the group (1, 2, 3, 4, Teaching), and what the person did in the prototype (places picked, DM vs AI call, subscribe answer after booking, result). Post-it ideas are not collected digitally. It stores no name, phone number or e-mail. Answers go to Cloudflare D1 (`trustmychef-sdf`) the moment a phone sends them, so nothing depends on the facilitator’s laptop staying open. If the internet drops, they wait on the phone and are sent later. On the results page, save a copy with **CSV** or **XLSX**, and clear test answers by ticking them (or the top box for all) and pressing **Delete selected**; a pop-up asks again first.
+- **Real:** the six Guyeong-ri restaurants (names, addresses, coordinates, photos from the HeXA Ulsan Info catalog) and the map (OpenStreetMap tiles, zoom 17, the same view as the Figma frames).
+- **Examples:** which chef's video a place appeared in and the timestamps, menus and prices, every Restaurant A, B and C place, the owner replies and their timing, DMs and AI calls. Nothing is sent to a restaurant and nothing is paid. The Me tab says this in the app.
 
 ## Files
 
 ```
-public/            static site (served by Workers Static Assets)
-  index.html       app shell (phone + presenter panel)
-  js/              app.js (router) · screens.js (screens 0–3) · sim.js (owner simulation)
-                   stage.js (presenter view) · survey.js · results.js · map.js · i18n.js (EN/KO copy)
-  css/             app.css (tokens + components) · results.css · board.css
-  data/places.json built dataset (do not edit by hand)
-  img/p/           restaurant photos (from HeXA Ulsan Info / Gourmet)
-  _headers         security + cache headers
-src/worker.js      /api/responses (save, list with key, delete with key)
-migrations/        D1 schema
-tools/             gourmet_notes.py + build_data.py (rebuild places.json, photos and routes)
-docs/screens/      phone screenshots (Choose, Wait, Booked, pop-up, what-if) for printing
+public/
+  index.html          app shell, phone frame, presenter panel
+  css/tmc.css         all styles, values from the Figma frames
+  js/main.js          routes and layout
+  js/store.js         state, saved choices, data lookups
+  js/i18n.js          KO and EN copy
+  js/personas.js      persona boards, word for word from Figma
+  js/map.js           Leaflet map with the Figma pins (falls back to the Figma map picture offline)
+  js/ui.js            shared parts: nav bar, rows, chef card, sheets
+  js/panel.js         presenter panel
+  js/screens/         explore, place, book, tabs, owner
+  data/tmc.json       places, chefs, kitchens, menus, scripted replies
+  img/ui/             icons exported from Figma
+  img/p/, img/store/, img/persona/
+  results/            workshop results dashboard (needs the results key)
+src/worker.js         /api/responses for the workshop survey data (D1)
+migrations/           D1 schema
 ```
+
+## Workshop version
+
+The co-design workshop prototype (Instant Booking, quick survey on phones, big screen mode) is tagged `workshop-v1`. Its answers stay in D1 and can still be read at `/results/` with the results key. A copy of that version, the exported answers and the analysis are kept outside this public repo in the course folder (`workshop_results/`).
 
 ## Deploy
 
-Pushes to `main` are deployed by **Cloudflare Workers Builds** once the repo is connected (Cloudflare dashboard → Workers & Pages → `trustmychef-sdf` → Settings → Build → Connect: repo `seonukkim/sdf-workshop`, branch `main`, deploy command `npx -y wrangler@4 deploy`). The results key stays a Worker secret and is never in this repo.
-
-## Commands
+Pushes to `main` are deployed by Cloudflare Workers Builds (project `trustmychef-sdf`, deploy command `npx -y wrangler@4 deploy`). By hand:
 
 ```bash
-npx wrangler@4 dev                      # local preview at http://localhost:8787 (needs .dev.vars with RESULTS_KEY=…)
-npx wrangler@4 deploy                   # publish to sdf.seonukkim.com by hand
-npx wrangler@4 secret put RESULTS_KEY   # change the results key
-npx wrangler@4 d1 migrations apply trustmychef-sdf --remote
+npx wrangler@4 deploy
 ```
 
-Rebuild the dataset (only if the catalog changes):
+Local preview: `npx wrangler@4 dev` (needs `.dev.vars` with `RESULTS_KEY=...` for the results page). Any static server that serves `public/` and falls back to `index.html` for unknown paths also works for the app itself.
 
-```bash
-curl -s https://info.seonukkim.com/api/catalog -o /tmp/catalog.json
-python3 tools/gourmet_notes.py /tmp/catalog.json /tmp/gourmet_notes.json
-python3 tools/build_data.py /tmp/catalog.json /tmp/gourmet_notes.json public
-```
-
-Credits: map data © OpenStreetMap contributors · font Pretendard (OFL) · icons adapted from Lucide (ISC).
+Credits: map data © OpenStreetMap contributors. Font Noto Sans KR (OFL). Persona photos and the bistro photo come from the team's Figma file.

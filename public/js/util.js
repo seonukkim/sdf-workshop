@@ -1,30 +1,12 @@
 const ESC = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESC[c]);
 
-export const icon = (name, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
-
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-export const rand = (a, b) => a + Math.random() * (b - a);
-export const pickOne = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-export function mmss(sec) {
-  const s = Math.max(0, Math.floor(sec));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
-
-export function clock(date) {
-  return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
-}
-
-export function uid() {
-  if (crypto.randomUUID) return crypto.randomUUID();
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = (Math.random() * 16) | 0;
-    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
-  });
-}
+// Figma icon files live in /img/ui; sizes come from the design.
+export const ui = (name, w, h = w, cls = '') =>
+  `<img class="ico ${cls}" src="/img/ui/${name}.svg" width="${w}" height="${h}" alt="" aria-hidden="true">`;
 
 let toastTimer;
 export function toast(msg) {
@@ -33,28 +15,34 @@ export function toast(msg) {
   el.textContent = msg;
   el.classList.add('on');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('on'), 2200);
+  toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
 }
 
-// 1–5 is low, 6–10 is high on both axes (midpoint 5.5, so no ties).
-export function quadrant(x, y) {
-  if (x == null || y == null) return null;
-  const hiX = x >= 6;
-  const hiY = y >= 6;
-  if (hiX && hiY) return 'mp';
-  if (!hiX && hiY) return 'np';
-  if (hiX && !hiY) return 'mf';
-  return 'nn';
+// Korean particles: hasFinal('황궁쟁반짜장') → true
+export function hasFinal(word) {
+  const s = String(word).trim();
+  const c = s.charCodeAt(s.length - 1);
+  if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 !== 0;
+  return /[0-9lmnLMN]$/.test(s); // rough guess for Latin letters and digits
 }
-export const QUAD_KEY = { mp: 'qMP', np: 'qNP', mf: 'qMF', nn: 'qNN' };
+export function rieulFinal(word) {
+  const s = String(word).trim();
+  const c = s.charCodeAt(s.length - 1);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 === 8;
+}
+export const ro = (w) => (hasFinal(w) && !rieulFinal(w) ? '으로' : '로');
+export const eul = (w) => (hasFinal(w) ? '을' : '를');
+export const ga = (w) => (hasFinal(w) ? '이' : '가');
 
-// Korean particle after a name: josa('멘모찌 구영리점', '은', '는') → '은'
-export function josa(word, withFinal, withoutFinal) {
-  const c = String(word).trim().charCodeAt(String(word).trim().length - 1);
-  if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 ? withFinal : withoutFinal;
-  return `${withFinal}(${withoutFinal})`;
+export const comma = (n) => Number(n).toLocaleString('en-US');
+
+export function seoulNow() {
+  // the prototype is set in Ulsan; show Korean dates even on a laptop abroad
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hour12: false,
+  }).formatToParts(new Date());
+  const get = (t) => Number(parts.find((p) => p.type === t)?.value);
+  return { y: get('year'), m: get('month'), d: get('day'), h: get('hour') % 24, min: get('minute') };
 }
 
-export function bookingCode() {
-  return 'TMC-' + String(Math.floor(1000 + Math.random() * 9000));
-}
+export const wait = (ms) => new Promise((r) => setTimeout(r, ms));

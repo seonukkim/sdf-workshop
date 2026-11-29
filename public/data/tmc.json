@@ -1,0 +1,854 @@
+{
+  "schema": "tmc-v8",
+  "note": "Prototype data for the final TrustMyChef prototype (Figma page Persona x UI, 11/24). Names, addresses, coordinates and photos of the six Guyeong-ri restaurants are real (HeXA Ulsan Info catalog). Video appearances, timestamps, menus, prices, replies and every A/B/C lineage place are examples made for the class prototype.",
+  "origin": {
+    "at": [
+      35.569038,
+      129.244106
+    ],
+    "zoom": 17
+  },
+  "chefs": [
+    {
+      "id": "baek",
+      "name": {
+        "ko": "백종원",
+        "en": "Paik Jong-won"
+      },
+      "short": {
+        "ko": "백종원",
+        "en": "Paik"
+      },
+      "initial": {
+        "ko": "백",
+        "en": "P"
+      }
+    },
+    {
+      "id": "sung",
+      "name": {
+        "ko": "성시경",
+        "en": "Sung Si-kyung"
+      },
+      "short": {
+        "ko": "성시경",
+        "en": "Sung"
+      },
+      "initial": {
+        "ko": "성",
+        "en": "S"
+      }
+    },
+    {
+      "id": "jung",
+      "name": {
+        "ko": "정호영",
+        "en": "Jung Ho-young"
+      },
+      "short": {
+        "ko": "정호영",
+        "en": "Jung"
+      },
+      "initial": {
+        "ko": "정",
+        "en": "J"
+      }
+    },
+    {
+      "id": "ahn",
+      "name": {
+        "ko": "안성재",
+        "en": "Ahn Sung-jae"
+      },
+      "short": {
+        "ko": "안성재",
+        "en": "Ahn"
+      },
+      "initial": {
+        "ko": "안",
+        "en": "A"
+      }
+    }
+  ],
+  "chefSuggestions": [
+    {
+      "id": "choi",
+      "name": {
+        "ko": "최현석",
+        "en": "Choi Hyun-seok"
+      },
+      "short": {
+        "ko": "최현석",
+        "en": "Choi"
+      },
+      "initial": {
+        "ko": "최",
+        "en": "C"
+      }
+    },
+    {
+      "id": "lee",
+      "name": {
+        "ko": "이연복",
+        "en": "Lee Yeon-bok"
+      },
+      "short": {
+        "ko": "이연복",
+        "en": "Lee"
+      },
+      "initial": {
+        "ko": "이",
+        "en": "L"
+      }
+    },
+    {
+      "id": "ttogan",
+      "name": {
+        "ko": "또간집",
+        "en": "Ttoganjip"
+      },
+      "short": {
+        "ko": "또간집",
+        "en": "Ttoganjip"
+      },
+      "initial": {
+        "ko": "또",
+        "en": "T"
+      }
+    }
+  ],
+  "origins": [
+    {
+      "id": "a",
+      "name": {
+        "ko": "A 레스토랑",
+        "en": "Restaurant A"
+      },
+      "initial": "A",
+      "about": {
+        "ko": "미쉐린 2스타 프렌치 레스토랑",
+        "en": "French restaurant with 2 Michelin stars"
+      }
+    },
+    {
+      "id": "b",
+      "name": {
+        "ko": "B 레스토랑",
+        "en": "Restaurant B"
+      },
+      "initial": "B",
+      "about": {
+        "ko": "한식 파인다이닝",
+        "en": "Korean fine dining"
+      }
+    },
+    {
+      "id": "c",
+      "name": {
+        "ko": "C 요리학교",
+        "en": "School C"
+      },
+      "initial": "C",
+      "about": {
+        "ko": "요리학교",
+        "en": "Culinary school"
+      }
+    }
+  ],
+  "originSuggestions": [
+    {
+      "id": "d",
+      "name": {
+        "ko": "D 레스토랑",
+        "en": "Restaurant D"
+      },
+      "initial": "D",
+      "about": {
+        "ko": "이탈리안 레스토랑",
+        "en": "Italian restaurant"
+      }
+    },
+    {
+      "id": "e",
+      "name": {
+        "ko": "E 호텔",
+        "en": "Hotel E"
+      },
+      "initial": "E",
+      "about": {
+        "ko": "호텔 레스토랑",
+        "en": "Hotel restaurant"
+      }
+    }
+  ],
+  "places": [
+    {
+      "id": "eonyang-dak-kalguksu",
+      "name": {
+        "ko": "언양닭칼국수 구영점",
+        "en": "Eonyang Kalguksu"
+      },
+      "pin": {
+        "ko": "닭칼국수",
+        "en": "Kalguksu"
+      },
+      "kind": {
+        "ko": "닭칼국수",
+        "en": "Kalguksu"
+      },
+      "at": [
+        35.567852,
+        129.243833
+      ],
+      "walk": 3,
+      "address": {
+        "ko": "울산 울주군 범서읍 구영로 166",
+        "en": "Guyeong-ro 166, Ulsan"
+      },
+      "img": "/img/p/eonyang-dak-kalguksu",
+      "videos": [
+        {
+          "chef": "baek",
+          "t": "2:14"
+        },
+        {
+          "chef": "sung",
+          "t": "8:40"
+        }
+      ],
+      "menu": [
+        {
+          "name": {
+            "ko": "닭칼국수",
+            "en": "Kalguksu"
+          },
+          "price": 9000
+        },
+        {
+          "name": {
+            "ko": "닭곰탕",
+            "en": "Chicken soup"
+          },
+          "price": 9000
+        }
+      ],
+      "channel": "call",
+      "reply": {
+        "answer": "yes",
+        "after": 6.5
+      },
+      "map": "https://place.map.kakao.com/1705500581",
+      "pinAt": [
+        35.568017,
+        129.24379
+      ]
+    },
+    {
+      "id": "eoha-bokguk",
+      "name": {
+        "ko": "어하복국",
+        "en": "Eoha Bokguk"
+      },
+      "pin": {
+        "ko": "복국",
+        "en": "Bokguk"
+      },
+      "kind": {
+        "ko": "복국",
+        "en": "Bokguk"
+      },
+      "at": [
+        35.569042,
+        129.241424
+      ],
+      "walk": 4,
+      "address": {
+        "ko": "울산 울주군 범서읍 점촌6길 20",
+        "en": "Jeomchon 6-gil 20, Ulsan"
+      },
+      "img": "/img/p/eoha-bokguk",
+      "videos": [
+        {
+          "chef": "baek",
+          "t": "5:32"
+        }
+      ],
+      "menu": [
+        {
+          "name": {
+            "ko": "복국",
+            "en": "Bokguk"
+          },
+          "price": 13000
+        },
+        {
+          "name": {
+            "ko": "복불고기",
+            "en": "Pufferfish bulgogi"
+          },
+          "price": 18000
+        }
+      ],
+      "channel": "dm",
+      "reply": {
+        "answer": "no",
+        "after": 9
+      },
+      "map": "https://place.map.kakao.com/295692692",
+      "pinAt": [
+        35.568994,
+        129.241408
+      ]
+    },
+    {
+      "id": "hwanggung-jjajang-dowon",
+      "name": {
+        "ko": "황궁쟁반짜장",
+        "en": "Hwanggung Jjajang"
+      },
+      "pin": {
+        "ko": "쟁반짜장",
+        "en": "Jjajang"
+      },
+      "kind": {
+        "ko": "쟁반짜장",
+        "en": "Jjajang"
+      },
+      "at": [
+        35.568737,
+        129.242342
+      ],
+      "walk": 3,
+      "address": {
+        "ko": "울산 울주군 범서읍 점촌6길 11",
+        "en": "Jeomchon 6-gil 11, Ulsan"
+      },
+      "img": "/img/p/hwanggung-jjajang-dowon",
+      "videos": [
+        {
+          "chef": "sung",
+          "t": "3:05"
+        }
+      ],
+      "menu": [
+        {
+          "name": {
+            "ko": "쟁반짜장 (2인)",
+            "en": "Jaengban jjajang (for 2)"
+          },
+          "price": 18000
+        },
+        {
+          "name": {
+            "ko": "탕수육 (소)",
+            "en": "Sweet and sour pork (S)"
+          },
+          "price": 16000
+        }
+      ],
+      "channel": "dm",
+      "reply": {
+        "answer": "yes",
+        "after": 2
+      },
+      "map": null,
+      "pinAt": [
+        35.568898,
+        129.242363
+      ]
+    },
+    {
+      "id": "neungi-baeksuk-guyeong",
+      "name": {
+        "ko": "능이와백숙",
+        "en": "Neungi Baeksuk"
+      },
+      "pin": {
+        "ko": "능이백숙",
+        "en": "Baeksuk"
+      },
+      "kind": {
+        "ko": "능이백숙",
+        "en": "Baeksuk"
+      },
+      "at": [
+        35.569629,
+        129.244784
+      ],
+      "walk": 2,
+      "address": {
+        "ko": "울산 울주군 범서읍 대리1길 23-2",
+        "en": "Daeri 1-gil 23-2, Ulsan"
+      },
+      "img": "/img/p/neungi-baeksuk-guyeong",
+      "videos": [
+        {
+          "chef": "sung",
+          "t": "11:20"
+        }
+      ],
+      "menu": [
+        {
+          "name": {
+            "ko": "능이백숙",
+            "en": "Neungi baeksuk"
+          },
+          "price": 68000
+        },
+        {
+          "name": {
+            "ko": "능이닭곰탕",
+            "en": "Neungi chicken soup"
+          },
+          "price": 14000
+        }
+      ],
+      "channel": "call",
+      "reply": {
+        "answer": "yes",
+        "after": 4.5
+      },
+      "map": "https://place.map.kakao.com/1134477660",
+      "pinAt": [
+        35.569588,
+        129.244766
+      ]
+    },
+    {
+      "id": "hyangsu",
+      "name": {
+        "ko": "향수 구영리본점",
+        "en": "Hyangsu"
+      },
+      "pin": {
+        "ko": "생삼겹살",
+        "en": "Pork belly"
+      },
+      "kind": {
+        "ko": "생삼겹살",
+        "en": "Pork belly"
+      },
+      "at": [
+        35.567582,
+        129.243423
+      ],
+      "walk": 4,
+      "address": {
+        "ko": "울산 울주군 범서읍 구영앞길 30",
+        "en": "Guyeongap-gil 30, Ulsan"
+      },
+      "img": "/img/p/hyangsu",
+      "videos": [
+        {
+          "chef": "baek",
+          "t": "6:48"
+        }
+      ],
+      "menu": [
+        {
+          "name": {
+            "ko": "생삼겹살 (1인분)",
+            "en": "Pork belly (1 serving)"
+          },
+          "price": 15000
+        },
+        {
+          "name": {
+            "ko": "쭈꾸미볶음",
+            "en": "Spicy webfoot octopus"
+          },
+          "price": 15000
+        }
+      ],
+      "channel": "dm",
+      "reply": {
+        "answer": "no",
+        "after": 7.5
+      },
+      "map": "https://place.map.kakao.com/16842634",
+      "pinAt": [
+        35.567668,
+        129.243575
+      ]
+    },
+    {
+      "id": "ilpum-jangeo",
+      "name": {
+        "ko": "일품장어 본점",
+        "en": "Ilpum Jangeo"
+      },
+      "pin": {
+        "ko": "장어구이",
+        "en": "Eel"
+      },
+      "kind": {
+        "ko": "장어구이",
+        "en": "Eel"
+      },
+      "at": [
+        35.568473,
+        129.241655
+      ],
+      "walk": 4,
+      "address": {
+        "ko": "울산 울주군 범서읍 점촌6길 19-5",
+        "en": "Jeomchon 6-gil 19-5, Ulsan"
+      },
+      "img": "/img/p/ilpum-jangeo",
+      "imgSingle": true,
+      "videos": [
+        {
+          "chef": "sung",
+          "t": "4:10"
+        }
+      ],
+      "menu": [
+        {
+          "name": {
+            "ko": "장어구이 (1인분)",
+            "en": "Grilled eel (1 serving)"
+          },
+          "price": 39000
+        },
+        {
+          "name": {
+            "ko": "장어덮밥",
+            "en": "Eel rice bowl"
+          },
+          "price": 25000
+        }
+      ],
+      "channel": "call",
+      "reply": {
+        "answer": "yes",
+        "after": 5.5
+      },
+      "map": "https://place.map.kakao.com/1665007540",
+      "pinAt": [
+        35.568549,
+        129.241494
+      ]
+    },
+    {
+      "id": "bistro-song",
+      "sample": true,
+      "owner": true,
+      "name": {
+        "ko": "비스트로 송",
+        "en": "Bistro Song"
+      },
+      "pin": {
+        "ko": "프렌치 비스트로",
+        "en": "French bistro"
+      },
+      "kind": {
+        "ko": "프렌치 비스트로",
+        "en": "French bistro"
+      },
+      "at": [
+        35.569038,
+        129.243087
+      ],
+      "walk": 3,
+      "address": {
+        "ko": "울산 울주군 범서읍 (예시 주소)",
+        "en": "Beomseo-eup, Ulsan (sample)"
+      },
+      "img": "/img/store/bistro-song",
+      "chef": {
+        "name": {
+          "ko": "송 셰프",
+          "en": "Chef Song"
+        },
+        "initial": {
+          "ko": "송",
+          "en": "S"
+        },
+        "line": {
+          "ko": "미쉐린 2스타 A 레스토랑에서 6년, 수셰프 출신",
+          "en": "Sous chef at Restaurant A (2 Michelin stars)"
+        },
+        "entries": [
+          {
+            "org": "a",
+            "where": {
+              "ko": "A 레스토랑",
+              "en": "Restaurant A"
+            },
+            "note": {
+              "ko": "미쉐린 2스타",
+              "en": "2 Michelin stars"
+            },
+            "years": {
+              "ko": "6년",
+              "en": "6 years"
+            },
+            "role": {
+              "ko": "수셰프",
+              "en": "Sous chef"
+            },
+            "source": "naver"
+          }
+        ]
+      },
+      "menu": [
+        {
+          "name": {
+            "ko": "저녁 코스",
+            "en": "Dinner course"
+          },
+          "price": 89000
+        },
+        {
+          "name": {
+            "ko": "점심 코스",
+            "en": "Lunch course"
+          },
+          "price": 49000
+        }
+      ],
+      "channel": "dm",
+      "reply": {
+        "answer": "yes",
+        "after": 3
+      }
+    },
+    {
+      "id": "osteria-yun",
+      "sample": true,
+      "name": {
+        "ko": "오스테리아 윤",
+        "en": "Osteria Yun"
+      },
+      "pin": {
+        "ko": "파스타",
+        "en": "Pasta"
+      },
+      "kind": {
+        "ko": "파스타",
+        "en": "Pasta"
+      },
+      "at": [
+        35.569474,
+        129.243886
+      ],
+      "walk": 2,
+      "address": {
+        "ko": "울산 울주군 범서읍 (예시 주소)",
+        "en": "Beomseo-eup, Ulsan (sample)"
+      },
+      "img": null,
+      "chef": {
+        "name": {
+          "ko": "윤 셰프",
+          "en": "Chef Yun"
+        },
+        "initial": {
+          "ko": "윤",
+          "en": "Y"
+        },
+        "entries": [
+          {
+            "org": "a",
+            "where": {
+              "ko": "A 레스토랑",
+              "en": "Restaurant A"
+            },
+            "note": {
+              "ko": "",
+              "en": ""
+            },
+            "years": {
+              "ko": "4년",
+              "en": "4 years"
+            },
+            "role": {
+              "ko": "파스타 파트",
+              "en": "Pasta cook"
+            },
+            "source": "article"
+          }
+        ]
+      },
+      "menu": [
+        {
+          "name": {
+            "ko": "생면 라구 파스타",
+            "en": "Fresh ragu pasta"
+          },
+          "price": 19000
+        },
+        {
+          "name": {
+            "ko": "트러플 크림 파스타",
+            "en": "Truffle cream pasta"
+          },
+          "price": 24000
+        }
+      ],
+      "channel": "dm",
+      "reply": {
+        "answer": "yes",
+        "after": 5
+      }
+    },
+    {
+      "id": "cafe-han",
+      "sample": true,
+      "name": {
+        "ko": "카페 한",
+        "en": "Cafe Han"
+      },
+      "pin": {
+        "ko": "브런치 카페",
+        "en": "Brunch cafe"
+      },
+      "kind": {
+        "ko": "브런치 카페",
+        "en": "Brunch cafe"
+      },
+      "at": [
+        35.568078,
+        129.24173
+      ],
+      "walk": 4,
+      "address": {
+        "ko": "울산 울주군 범서읍 (예시 주소)",
+        "en": "Beomseo-eup, Ulsan (sample)"
+      },
+      "img": null,
+      "chef": {
+        "name": {
+          "ko": "한 셰프",
+          "en": "Chef Han"
+        },
+        "initial": {
+          "ko": "한",
+          "en": "H"
+        },
+        "entries": [
+          {
+            "org": "a",
+            "where": {
+              "ko": "A 레스토랑",
+              "en": "Restaurant A"
+            },
+            "note": {
+              "ko": "",
+              "en": ""
+            },
+            "years": {
+              "ko": "2년",
+              "en": "2 years"
+            },
+            "role": {
+              "ko": "페이스트리 파트",
+              "en": "Pastry cook"
+            },
+            "source": "shopfront"
+          }
+        ]
+      },
+      "menu": [
+        {
+          "name": {
+            "ko": "프렌치 토스트",
+            "en": "French toast"
+          },
+          "price": 16000
+        },
+        {
+          "name": {
+            "ko": "크루아상 샌드위치",
+            "en": "Croissant sandwich"
+          },
+          "price": 14000
+        }
+      ],
+      "channel": "call",
+      "reply": {
+        "answer": "no",
+        "after": 4
+      }
+    },
+    {
+      "id": "jeong-burger",
+      "sample": true,
+      "name": {
+        "ko": "정 버거",
+        "en": "Jeong Burger"
+      },
+      "pin": {
+        "ko": "수제버거",
+        "en": "Burger joint"
+      },
+      "kind": {
+        "ko": "수제버거",
+        "en": "Burger joint"
+      },
+      "at": [
+        35.567554,
+        129.243564
+      ],
+      "walk": 3,
+      "address": {
+        "ko": "울산 울주군 범서읍 (예시 주소)",
+        "en": "Beomseo-eup, Ulsan (sample)"
+      },
+      "img": null,
+      "chef": {
+        "name": {
+          "ko": "정 셰프",
+          "en": "Chef Jeong"
+        },
+        "initial": {
+          "ko": "정",
+          "en": "J"
+        },
+        "entries": [
+          {
+            "org": "a",
+            "where": {
+              "ko": "A 레스토랑",
+              "en": "Restaurant A"
+            },
+            "note": {
+              "ko": "",
+              "en": ""
+            },
+            "years": {
+              "ko": "3년",
+              "en": "3 years"
+            },
+            "role": {
+              "ko": "그릴 파트",
+              "en": "Grill cook"
+            },
+            "source": "instagram"
+          }
+        ]
+      },
+      "menu": [
+        {
+          "name": {
+            "ko": "치즈버거",
+            "en": "Cheeseburger"
+          },
+          "price": 12000
+        },
+        {
+          "name": {
+            "ko": "트러플 머쉬룸 버거",
+            "en": "Truffle mushroom burger"
+          },
+          "price": 15000
+        }
+      ],
+      "channel": "dm",
+      "reply": {
+        "answer": "yes",
+        "after": 6
+      }
+    }
+  ]
+}

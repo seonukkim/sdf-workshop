@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon/crosshair">
+<path id="Vector" d="M15.5 10C15.5 13.0376 13.0376 15.5 10 15.5C6.96243 15.5 4.5 13.0376 4.5 10C4.5 6.96243 6.96243 4.5 10 4.5C13.0376 4.5 15.5 6.96243 15.5 10Z" stroke-width="1.5" stroke="#212121"/>
+<path id="Vector_2" d="M10 12C11.1046 12 12 11.1046 12 10C12 8.89543 11.1046 8 10 8C8.89543 8 8 8.89543 8 10C8 11.1046 8.89543 12 10 12Z" fill="#212121"/>
+<path id="Vector_3" d="M10 1.8V4.5M10 15.5V18.2M1.8 10H4.5M15.5 10H18.2" stroke-width="1.5" stroke-linecap="round" stroke="#212121"/>
+</g>
+</svg>
