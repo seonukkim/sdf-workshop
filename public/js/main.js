@@ -1,9 +1,9 @@
-import { S, onChange } from './store.js';
+import { S, onChange, origin } from './store.js';
 import { route, initRouter, render } from './router.js';
-import { explore } from './screens/explore.js';
+import { explore, showOriginOnMap } from './screens/explore.js';
 import { placePage } from './screens/place.js';
 import { bookWhen, bookChoose, bookWait, bookDone } from './screens/book.js';
-import { home, bookings, me, search, originList } from './screens/tabs.js';
+import { home, bookings, me, search } from './screens/tabs.js';
 import { ownerDm, ownerProfile } from './screens/owner.js';
 import { initPanel } from './panel.js';
 
@@ -13,7 +13,12 @@ route(/^\/bookings$/, bookings);
 route(/^\/me$/, me);
 route(/^\/search$/, search);
 route(/^\/place\/([\w-]+)$/, placePage);
-route(/^\/origin\/([\w-]+)$/, originList);
+// A kitchen's alumni open on the map with their pins, not on a separate list page.
+route(/^\/origin\/([\w-]+)$/, (root, id) => {
+  if (origin(id)) showOriginOnMap(id);
+  history.replaceState(history.state, '', '/');
+  return explore(root);
+});
 route(/^\/book$/, bookWhen);
 route(/^\/book\/choose$/, bookChoose);
 route(/^\/book\/wait$/, bookWait);

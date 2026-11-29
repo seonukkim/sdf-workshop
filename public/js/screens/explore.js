@@ -18,6 +18,11 @@ export function visiblePlaces() {
 
 export const mapAt = (w) => [Math.round((w * 295) / 393), 350 - 46 + insetTop()];
 
+// Picking a kitchen anywhere else (마이 tab, the chip on a place page, search) opens this map with its places pinned.
+export function showOriginOnMap(id) {
+  Object.assign(S.explore, { mode: 'origin', origins: new Set([id]), view: 'map', focus: null, collapsed: false });
+}
+
 export function explore(root) {
   setChrome();
   const ex = S.explore;

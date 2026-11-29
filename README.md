@@ -18,10 +18,12 @@ The final prototype, built from the Figma page **Persona × UI | 11/24** (file *
 | `/book/done` | 6 booked | 837:1246 / 840:1253 |
 | `/owner` | Owner gets the request in DM | 837:1736 / 840:1742 |
 | `/owner/profile` | Owner writes his career, sees the guest view and the other places from the same kitchen | not on the board |
-| `/origin/:id` | Places by chefs from one kitchen (for example `/origin/a`) | not on the board |
+| `/origin/:id` | Opens the map with one kitchen's places pinned (for example `/origin/a`). The "From Restaurant A" chip, the Me tab and search lead here; the list button on the map shows the same places with each chef's career and source | not on the board |
 | `/home`, `/bookings`, `/me`, `/search` | Tabs and search | not on the board |
 
 Screens that are not on the board reuse the board's parts (rows, chips, sheets, buttons, the 88 px answer card) and its colours and type (Noto Sans KR, `#CC4410`, `#1D2B42`).
+
+Corners are smaller than on the board: 4, 6 and 8 px, with no pill shapes. The team asked for this on 2026-11-29 because the very round boxes looked generated. Avatars and round icons (play, location, radio) stay circles.
 
 **Wide screens (1100 px and up)** show the phone next to the persona board. Each scene from "TrustMyChef에서는" has numbered buttons that move the phone to that screen, so the whole Persona × UI story can be shown without slides. Between 600 and 1099 px the phone is shown alone in a frame. Phones get the app full screen.
 
@@ -37,7 +39,7 @@ Screens that are not on the board reuse the board's parts (rows, chips, sheets, 
 ```
 public/
   index.html          app shell, phone frame, presenter panel
-  css/tmc.css         all styles, values from the Figma frames
+  css/tmc.css         all styles, values from the Figma frames (corners smaller, see above)
   js/main.js          routes and layout
   js/store.js         state, saved choices, data lookups
   js/i18n.js          KO and EN copy

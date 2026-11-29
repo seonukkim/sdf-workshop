@@ -125,10 +125,7 @@ const KO = {
   originCount: '출신 셰프의 가게 {n}곳',
   nothing: '찾는 결과가 없어요',
 
-  originTitle: '{origin} 출신',
-  originSub: '{about}, 가게 {n}곳',
   seeOnMap: '지도에서 보기',
-  noOriginYet: '아직 올라온 가게가 없어요',
 
   dmSub: '예약 요청',
   todayClock: '오늘 {time}',
@@ -157,7 +154,6 @@ const KO = {
   lineageTitle: '{origin} 출신 가게',
   lineageAlready: '이미 {n}곳이 올라와 있어요. 저장하면 {store}도 여기에 같이 보여요.',
   lineageIn: '{store}{ga} 여기에 같이 보여요.',
-  seeAll: '모두 보기',
   save: '저장하기',
   saved: '저장했어요',
   needWhere: '일한 곳을 적어 주세요',
@@ -167,9 +163,7 @@ const KO = {
   pWith: 'TrustMyChef에서는',
   pBehavior: '행동 패턴', pGoals: '목표', pPains: '불편',
   pScreens: '화면',
-  pAdded: 'Figma 보드 밖에서 팀이 정한 점주 쪽 시작점',
   pPhone: '휴대폰으로 열기',
-  pNote: '페르소나와 화면 문구는 Figma "Persona × UI | 11/24"를 그대로 따릅니다.',
   pReset: '처음 화면으로',
 };
 
@@ -300,10 +294,7 @@ const EN = {
   originCount: '{n} places by alumni',
   nothing: 'Nothing found',
 
-  originTitle: 'From {origin}',
-  originSub: '{about}, {n} places',
   seeOnMap: 'See on map',
-  noOriginYet: 'No places yet',
 
   dmSub: 'Booking request',
   todayClock: 'Today {time}',
@@ -332,7 +323,6 @@ const EN = {
   lineageTitle: 'Places from {origin}',
   lineageAlready: '{n} places are already listed. Save and {store} shows up here too.',
   lineageIn: '{store} shows up here too.',
-  seeAll: 'See all',
   save: 'Save',
   saved: 'Saved',
   needWhere: 'Add where you worked',
@@ -341,9 +331,7 @@ const EN = {
   pWith: 'With TrustMyChef',
   pBehavior: 'Behavior', pGoals: 'Goals', pPains: 'Pain points',
   pScreens: 'Screens',
-  pAdded: 'Owner-side start the team added after the Figma board',
   pPhone: 'Open on your phone',
-  pNote: 'Persona and screen copy follow the Figma page "Persona × UI | 11/24".',
   pReset: 'Back to start',
 };
 

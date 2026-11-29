@@ -162,7 +162,7 @@ export function ownerProfile(root) {
     const text = saved
       ? (S.lang === 'ko' ? t('lineageIn', { store, ga: ga(store) }) : t('lineageIn', { store }))
       : t('lineageAlready', { n: others.length, store });
-    return `<div class="sec-head"><h2 class="sec-title">${esc(t('lineageTitle', { origin: name }))}</h2><a class="sec-link" href="/origin/${o}" data-go="/origin/${o}">${esc(t('seeAll'))}</a></div>
+    return `<div class="sec-head"><h2 class="sec-title">${esc(t('lineageTitle', { origin: name }))}</h2><a class="sec-link" href="/origin/${o}" data-go="/origin/${o}">${esc(t('seeOnMap'))}</a></div>
       <p class="page-sub page-sub--tight">${esc(text)}</p>
       <div class="rows">${others.map(lineageRow).join('')}</div>`;
   }

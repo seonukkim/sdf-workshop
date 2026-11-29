@@ -1,11 +1,11 @@
-// Screens Figma does not draw (home, bookings, me, search, alumni list), built from the same components.
+// Screens Figma does not draw (home, bookings, me, search), built from the same components.
 
-import { S, t, L, place, origin, followedChefs, followedOrigins, placesForChef, placesForOrigin, videoPlaces, img, setLang } from '../store.js';
+import { S, t, L, place, followedChefs, followedOrigins, placesForChef, placesForOrigin, videoPlaces, img, setLang } from '../store.js';
 import { esc, ui, $ } from '../util.js';
 import { navBar, bindLinks, placeRow, lineageRow, walkText, avatar40, setChrome } from '../ui.js';
 import { go, back } from '../router.js';
 import { summaryCard, bindStoreActions, bookingTime, cancelBookingFlow } from './book.js';
-import { openAddSheet } from './explore.js';
+import { openAddSheet, showOriginOnMap } from './explore.js';
 
 function bookingCard(bk) {
   const p = place(bk.placeId);
@@ -27,7 +27,7 @@ export function home(root) {
       <header class="page-head"><h1 class="page-title">${esc(t('homeTitle'))}</h1><p class="page-sub">${esc(t('homeSub', { name: S.lang === 'ko' ? '선혁' : 'Seonhyeok' }))}</p></header>
       ${S.booking ? `<section class="sec"><h2 class="sec-title">${esc(t('todayBooking'))}</h2>${bookingCard(S.booking)}</section>` : ''}
       <section class="sec"><h2 class="sec-title">${esc(t('nearbyVideo'))}</h2><div class="rows">${near.map((p) => placeRow(p, { right: walkText(p) })).join('')}</div></section>
-      ${origins.map((o) => `<section class="sec"><div class="sec-head"><h2 class="sec-title">${esc(t('originPlaces', { origin: L(o.name) }))}</h2><a class="sec-link" href="/origin/${o.id}" data-go="/origin/${o.id}">${esc(t('seeAll'))}</a></div><div class="rows">${placesForOrigin(o.id).sort((a, b) => a.walk - b.walk).slice(0, 3).map(lineageRow).join('')}</div></section>`).join('')}
+      ${origins.map((o) => `<section class="sec"><div class="sec-head"><h2 class="sec-title">${esc(t('originPlaces', { origin: L(o.name) }))}</h2><a class="sec-link" href="/origin/${o.id}" data-go="/origin/${o.id}">${esc(t('seeOnMap'))}</a></div><div class="rows">${placesForOrigin(o.id).sort((a, b) => a.walk - b.walk).slice(0, 3).map(lineageRow).join('')}</div></section>`).join('')}
     </div>
     ${navBar('home')}
   </div>`;
@@ -102,7 +102,7 @@ export function me(root) {
     const c = e.target.closest('[data-chef]');
     if (c) { S.explore.mode = 'video'; S.explore.chefs = new Set([c.dataset.chef]); S.explore.focus = null; go('/'); return; }
     const o = e.target.closest('[data-origin]');
-    if (o) { go('/origin/' + o.dataset.origin); return; }
+    if (o) { showOriginOnMap(o.dataset.origin); go('/'); return; }
     const a = e.target.closest('[data-add]');
     if (a) openAddSheet(a.dataset.add, () => me(root));
   });
@@ -148,41 +148,10 @@ export function search(root) {
     const c = e.target.closest('[data-chef]');
     if (c) { S.explore.mode = 'video'; S.explore.chefs.add(c.dataset.chef); S.explore.view = 'map'; S.explore.focus = null; go('/'); return; }
     const o = e.target.closest('[data-origin]');
-    if (o) { S.explore.mode = 'origin'; S.explore.origins.add(o.dataset.origin); S.explore.view = 'map'; S.explore.focus = null; go('/'); }
+    if (o) { showOriginOnMap(o.dataset.origin); go('/'); }
   });
   paint();
   setTimeout(() => q.focus({ preventScroll: true }), 60);
-  return null;
-}
-
-// ---------------------------------------------------------------- 출신 가게 목록 (A 레스토랑 출신)
-export function originList(root, id) {
-  const o = origin(id);
-  if (!o) { go('/', { replace: true }); return null; }
-  setChrome();
-  const ps = placesForOrigin(id).sort((a, b) => a.walk - b.walk);
-  root.innerHTML = `<div class="scr scr-plain">
-    <header class="plain-head">
-      <button type="button" class="head-back" id="back" aria-label="${esc(t('back'))}">${ui('icon-back-22', 22)}</button>
-      <div class="plain-titles"><h1 class="head-title">${esc(t('originTitle', { origin: L(o.name) }))}</h1><p class="plain-sub">${esc(t('originSub', { about: L(o.about), n: ps.length }))}</p></div>
-    </header>
-    <div class="page page--plain">
-      <div class="rows">${ps.length ? ps.map(lineageRow).join('') : `<p class="empty">${esc(t('noOriginYet'))}</p>`}</div>
-      ${ps.length ? `<button type="button" class="btn-line btn-line--full" id="map">${ui('icon-map', 20)}<span>${esc(t('seeOnMap'))}</span></button>` : ''}
-    </div>
-  </div>`;
-  bindLinks(root);
-  root.addEventListener('click', (e) => {
-    if (e.target.closest('#back')) { back('/'); return; }
-    if (e.target.closest('#map')) {
-      S.explore.mode = 'origin';
-      S.explore.origins = new Set([id]);
-      S.explore.view = 'map';
-      S.explore.focus = null;
-      S.explore.collapsed = false;
-      go('/');
-    }
-  });
   return null;
 }
 

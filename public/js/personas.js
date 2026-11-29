@@ -196,13 +196,12 @@ export const PERSONAS = {
         // Not on the Figma board: the owner-side start the team agreed on (owners write a few career lines and can
         // see the places that branched off the same kitchen before they join).
         id: 'career-owner',
-        added: true,
         title: { ko: '내 이력 쓰기', en: 'Writing his own career' },
         pains: { ko: '불편 1, 3, 4', en: 'Pain points 1, 3, 4' },
         text: { ko: '송 사장은 A 레스토랑에서 일한 6년을 이력 한 줄로 남기고, 그 이력이 네이버 소개에도 적혀 있다고 출처를 골랐다. 저장하기 전에도 A 레스토랑 출신 셰프들이 연 가게가 이미 몇 곳 올라와 있는지 볼 수 있어서, 이력을 남기면 어떤 손님에게 가게가 보일지 미리 알 수 있었다.', en: 'Chef Song wrote his six years at Restaurant A as one line and picked his Naver intro as the source. Even before saving, he could see how many places opened by Restaurant A alumni were already listed, so he knew which guests would find his bistro once he added his career.' },
         steps: [
           { id: 'owner-profile', label: { ko: '이력 쓰기', en: 'Career' } },
-          { id: 'origin-list', label: { ko: '출신 가게 목록', en: 'Alumni places' } },
+          { id: 'origin-map', label: { ko: '지도에서 보기', en: 'On the map' } },
         ],
       },
     ],

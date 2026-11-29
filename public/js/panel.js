@@ -12,7 +12,7 @@ const STEP_PATH = {
   map: '/', 'map-pin': '/', origin: '/', 'origin-a': '/', 'origin-pin': '/',
   'place-video': '/place/eonyang-dak-kalguksu', 'place-song': '/place/bistro-song',
   'book-when': '/book', 'book-one': '/book/choose', 'book-three': '/book/choose', 'book-wait': '/book/wait', 'book-pick': '/book/wait', 'book-done': '/book/done',
-  'owner-dm': '/owner', 'owner-dm-yes': '/owner', 'owner-profile': '/owner/profile', 'origin-list': '/origin/a',
+  'owner-dm': '/owner', 'owner-dm-yes': '/owner', 'owner-profile': '/owner/profile', 'origin-map': '/',
 };
 
 let who = 'seonhyeok';
@@ -36,7 +36,7 @@ export function jump(step) {
     case 'owner-dm': S.owner.dm = null; go('/owner'); break;
     case 'owner-dm-yes': S.owner.dm = 'nudge'; go('/owner'); break;
     case 'owner-profile': resetOwnerCopy(); go('/owner/profile'); break;
-    case 'origin-list': go('/origin/a'); break;
+    case 'origin-map': explore('origin', { origins: ['a'] }); go('/'); break;
     default: break;
   }
   paintActive();
@@ -64,8 +64,7 @@ function personaHtml(p) {
       </div>
     </div>`).join('');
 
-  const scenes = p.scenes.map((s) => `<article class="scene${s.added ? ' scene--added' : ''}">
-      ${s.added ? `<p class="scene-added">${esc(t('pAdded'))}</p>` : ''}
+  const scenes = p.scenes.map((s) => `<article class="scene">
       <h4 class="scene-title">${esc(L(s.title))}</h4>
       <p class="scene-pains">${esc(L(s.pains))}</p>
       <p class="scene-text">${esc(L(s.text))}${s.board ? ` <span class="p-tag p-tag--board">${esc(L(s.board))}</span>` : ''}</p>
@@ -108,7 +107,7 @@ function paint() {
     <article class="persona">${personaHtml(p)}</article>
     <footer class="panel-foot">
       <div class="qr" id="qr" aria-hidden="true"></div>
-      <div class="panel-foot-t"><b>${esc(t('pPhone'))}</b><span>${esc(location.host)}</span><small>${esc(t('pNote'))}</small></div>
+      <div class="panel-foot-t"><b>${esc(t('pPhone'))}</b><span>${esc(location.host)}</span></div>
     </footer>
   </div>`;
   const qr = $('#qr', el);

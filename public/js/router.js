@@ -19,7 +19,8 @@ export function render() {
   root.innerHTML = '';
   root.scrollTop = 0;
   cleanup = screen(root, ...params) || null;
-  window.dispatchEvent(new CustomEvent('tmc:route', { detail: path }));
+  // a screen may rewrite the address (the /origin/:id shortcut opens the map), so report where we ended up
+  window.dispatchEvent(new CustomEvent('tmc:route', { detail: location.pathname.replace(/\/+$/, '') || '/' }));
 }
 
 export function go(path, { replace = false } = {}) {
