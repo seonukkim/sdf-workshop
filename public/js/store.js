@@ -43,6 +43,14 @@ export const S = {
   owner: { profile: lsGet('tmc8.owner', null), dm: null },
 };
 
+// A booking only counts for the day it was made (the app shows it as today's booking).
+{
+  const d = S.booking?.date;
+  const now = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' }).formatToParts(new Date());
+  const m = Number(now.find((x) => x.type === 'month')?.value), day = Number(now.find((x) => x.type === 'day')?.value);
+  if (d && (d.m !== m || d.d !== day)) { S.booking = null; lsSet('tmc8.booking', null); }
+}
+
 export const t = makeT(() => S.lang);
 export const L = (o) => (o == null ? '' : typeof o === 'string' ? o : o[S.lang] ?? o.ko ?? '');
 
@@ -95,6 +103,10 @@ export const img = (p, size = 480) => {
 };
 
 export function resetDemo() {
+  S.booking = null;
+  lsSet('tmc8.booking', null);
+  S.owner.profile = null;
+  lsSet('tmc8.owner', null);
   S.explore = { mode: 'video', chefs: new Set(['baek', 'sung']), origins: new Set(), collapsed: false, view: 'map', focus: null };
   S.book = { party: 2, when: '19', range: 'walk', picks: [], from: null, run: null };
   S.owner.dm = null;
