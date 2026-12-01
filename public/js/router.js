@@ -15,9 +15,11 @@ export function render() {
   }
   if (!screen) { history.replaceState({ d: depth }, '', '/'); return render(); }
   if (cleanup) { try { cleanup(); } catch { /* ignore */ } }
-  const root = document.getElementById('app');
-  root.innerHTML = '';
-  root.scrollTop = 0;
+  // Each screen gets a fresh #app, so click handlers a screen put on the root never fire on the next screen
+  // (before this, a visit to the Me tab made chef taps on the map select only that chef).
+  const old = document.getElementById('app');
+  const root = old.cloneNode(false);
+  old.replaceWith(root);
   cleanup = screen(root, ...params) || null;
   // a screen may rewrite the address (the /origin/:id shortcut opens the map), so report where we ended up
   window.dispatchEvent(new CustomEvent('tmc:route', { detail: location.pathname.replace(/\/+$/, '') || '/' }));

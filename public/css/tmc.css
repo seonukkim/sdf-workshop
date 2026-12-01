@@ -21,6 +21,7 @@
   --shadow-2: 0 2px 8px rgba(0, 0, 0, .12);
   --shadow-pin: 0 2px 6px rgba(29, 43, 66, .22);
   --shadow-up: 0 -2px 16px rgba(29, 43, 66, .1);
+  --shadow-seg: 0 1px 3px rgba(0, 0, 0, .1);
   /* corners stay small and even on every box; only avatars and the round icons are circles */
   --r-s: 4px;
   --r-m: 6px;
@@ -110,7 +111,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--r-m); background: var(--seg); }
 .mode-card .seg { position: absolute; top: 10px; left: 20px; }
 .seg-item { padding: 5px 14px; border-radius: var(--r-s); font-size: 13px; line-height: 19px; font-weight: 500; color: var(--ink-4); white-space: nowrap; }
-.seg-item.on { background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .1); font-weight: 700; color: var(--ink); }
+.seg-item.on { background: #fff; box-shadow: var(--shadow-seg); font-weight: 700; color: var(--ink); }
 .collapse { position: absolute; top: 10px; right: 12px; width: 32px; height: 32px; }
 .expand { position: absolute; top: calc(var(--top) + 66px); right: 16px; width: 46px; height: 46px; z-index: 5; }
 .expand .ico { position: absolute; left: -8px; top: -6px; max-width: none; }
@@ -133,7 +134,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .av-row--origin .av-label { font-weight: 500; color: var(--ink); }
 .av-row--origin .av:last-child .av-label, .av-row--video .av:last-child .av-label { font-weight: 400; color: var(--ink-3); }
 
-.locate { position: absolute; right: 16px; bottom: calc(var(--navh) + 16px); width: 40px; height: 40px; border-radius: var(--r-l); background: #fff; box-shadow: 0 4px 16px rgba(29, 43, 66, .08); display: grid; place-items: center; z-index: 4; }
+.locate { position: absolute; right: 16px; bottom: calc(var(--navh) + 16px); width: 40px; height: 40px; border-radius: var(--r-l); background: #fff; box-shadow: var(--shadow-1); display: grid; place-items: center; z-index: 4; }
 .osm { position: absolute; left: 14px; bottom: calc(var(--navh) + 8px); font-size: 9px; line-height: 12px; color: var(--ink-3); z-index: 4; }
 .fab { position: absolute; left: 50%; bottom: calc(var(--navh) + 16px); transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; height: 48px; padding: 0 20px; border-radius: var(--r-l); background: var(--brand); box-shadow: var(--shadow-1); font-size: 15px; line-height: 24px; font-weight: 700; color: #fff; white-space: nowrap; z-index: 4; }
 .fab--inline { position: static; transform: none; margin-top: 20px; }
@@ -238,6 +239,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .back40 { position: fixed; top: calc(var(--top) + 10px); left: 16px; width: 40px; height: 40px; z-index: 8; }
 .back40 .ico { position: absolute; left: -8px; top: -6px; max-width: none; }
 .place-body { display: flex; flex-direction: column; gap: 28px; padding: 24px 16px calc(var(--bottom) + 124px); }
+.place-body > .sec { margin-top: 0; } /* the gap alone gives Figma's 28 px between sections (837:843) */
 .place-head { display: flex; flex-direction: column; gap: 2px; }
 .place-name { font-size: 22px; line-height: 32px; font-weight: 700; }
 .place-kind { font-size: 14px; line-height: 22px; color: var(--ink-3); }
@@ -502,3 +504,30 @@ body.wide .panel { display: block; flex: 0 1 680px; min-width: 420px; max-height
 /* spacing for option rows under a section title, icon thumbs keep their own size */
 .sec > .opts { margin-top: 12px; }
 .thumb-icon img { width: auto; height: auto; }
+
+/* tap areas of at least 44 px where the drawn icon or text is smaller; nothing moves on screen */
+.head-x::before, .dm-back::before, .collapse::before { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.pill-cancel::before { content: ''; position: absolute; inset: -6px 0; }
+.rec-watch, .sec-link { padding: 12px 0; margin: -12px 0; }
+.text-btn--sm { padding: 12px 0; margin: -10px 0; }
+
+/* ------------------------------------------------------------------ meal kit (not on the board; built from its parts) */
+.kit-sub { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--ink-3); }
+.kit-price { margin-top: 4px; font-size: 15px; line-height: 22px; font-weight: 700; color: var(--ink); }
+.kit-price--lg { margin-top: 6px; font-size: 20px; line-height: 30px; }
+.kit-from { flex: none; font-size: 13px; line-height: 20px; color: var(--ink-3); text-align: right; }
+.kit-src { margin-top: 8px; }
+.kit-qty { margin-top: 12px; }
+.kit-strip { display: flex; gap: 12px; margin: 12px -16px 0; padding: 0 16px 4px; overflow-x: auto; scrollbar-width: none; }
+.kit-strip::-webkit-scrollbar { display: none; }
+.kit-tile { flex: none; width: 148px; display: flex; flex-direction: column; }
+.kit-tile-img { width: 148px; height: 112px; border-radius: var(--r-s); overflow: hidden; }
+.kit-tile-img img { width: 100%; height: 100%; object-fit: cover; }
+.kit-tile-img.thumb-none { font-size: 28px; }
+.kit-tile-name { margin-top: 8px; font-size: 14px; line-height: 20px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-tile-by { margin-top: 2px; font-size: 12px; line-height: 18px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-tile .kit-price { margin-top: 2px; font-size: 14px; line-height: 20px; }
+.kit-pick { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+.kit-pick .bk-card { margin-top: 0; }
+.sheet-foot { display: flex; justify-content: space-between; margin-top: 8px; }
+.sheet-foot .text-btn { margin: 0; padding: 12px 4px; }

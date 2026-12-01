@@ -41,6 +41,10 @@ export const S = {
   book: { party: 2, when: '19', range: 'walk', picks: [], from: null, run: null },
   booking: lsGet('tmc8.booking', null),
   owner: { profile: lsGet('tmc8.owner', null), dm: null },
+  kit: { qty: 1, get: 'dawn' },
+  order: null,
+  // the meal kit pick on Home shows once per visit, and not again that day after "오늘 그만 보기"
+  kitPop: { shown: false },
 };
 
 // A booking only counts for the day it was made (the app shows it as today's booking).
@@ -96,6 +100,9 @@ export const originsOf = (p) => {
 export const placesForChef = (id) => S.data.places.filter((p) => p.videos?.some((v) => v.chef === id));
 export const placesForOrigin = (id) => S.data.places.filter((p) => originsOf(p).includes(id));
 export const videoPlaces = () => S.data.places.filter((p) => p.videos);
+// Meal kits sit on the sample lineage places only, never on the real Guyeong-ri restaurants.
+export const kitPlaces = () => S.data.places.filter((p) => p.kit);
+export const kitsForOrigins = (ids) => kitPlaces().filter((p) => originsOf(p).some((o) => ids.includes(o)));
 
 export const img = (p, size = 480) => {
   if (!p.img) return null;
@@ -110,4 +117,8 @@ export function resetDemo() {
   S.explore = { mode: 'video', chefs: new Set(['baek', 'sung']), origins: new Set(), collapsed: false, view: 'map', focus: null };
   S.book = { party: 2, when: '19', range: 'walk', picks: [], from: null, run: null };
   S.owner.dm = null;
+  S.kit = { qty: 1, get: 'dawn' };
+  S.order = null;
+  S.kitPop.shown = false;
+  lsSet('tmc8.kitPopOff', null);
 }

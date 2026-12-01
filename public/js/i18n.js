@@ -1,5 +1,5 @@
 // UI copy. Strings shown in the Figma screens are copied from the KO frames (837:*) and EN frames (840:*).
-// Strings for screens Figma does not have (home, bookings, me, search, owner career) follow the same tone.
+// Strings for screens Figma does not have (home, bookings, me, search, owner career, meal kit) follow the same tone.
 
 const KO = {
   appName: 'TrustMyChef',
@@ -108,7 +108,7 @@ const KO = {
   ownerCareerRow: '내 이력 쓰기',
   ownerCareerSub: '손님이 출신으로 가게를 찾을 수 있게 해요',
   language: '언어',
-  aboutText: '이 프로토타입의 영상, 셰프 이력, 메뉴와 가격은 수업용 예시라 실제와 다를 수 있어요. 예약 요청과 답장은 화면 안에서만 진행되고 가게에는 연락하지 않아요.',
+  aboutText: '이 프로토타입의 영상, 셰프 이력, 메뉴와 가격, 밀키트는 수업용 예시라 실제와 다를 수 있어요. 예약 요청과 답장, 밀키트 주문은 화면 안에서만 진행되고 가게에는 연락하지 않아요.',
   credit: 'SDF26F B팀, UNIST 서비스 디자인 기초',
 
   addChefTitle: '셰프 추가',
@@ -126,6 +126,31 @@ const KO = {
   nothing: '찾는 결과가 없어요',
 
   seeOnMap: '지도에서 보기',
+
+  kitSec: '셰프 밀키트',
+  kitHomeSec: '따라가는 출신 셰프의 밀키트',
+  kitPopTitle: '{origin} 출신 셰프의 밀키트',
+  kitPopWhy: '{origin}{eul} 따라가고 있어서 골랐어요',
+  kitPopWhyMany: '따라가는 출신에서 골랐어요',
+  notToday: '오늘 그만 보기',
+  kitBy: '{chef}, {origin} 출신',
+  kitCardSub: '{chef}{ga} 가게에서 쓰는 재료와 레시피',
+  kitMeta: '{place}, {n}인분, 조리 {m}분',
+  kitInside: '들어 있는 것',
+  from_supplier: '가게와 같은 거래처',
+  from_kitchen: '가게 주방에서 만듦',
+  from_chef: '셰프가 직접 씀',
+  kitListSrc: '{chef}{ga} 직접 쓴 재료 목록',
+  kitGet: '받는 방법',
+  get_dawn: '내일 새벽 배송',
+  get_pickup: '가게에서 받기',
+  kitQty: '수량',
+  qtyN: '{n}개',
+  kitMore: '{origin} 출신 셰프의 다른 밀키트',
+  kitOrder: '{price} 주문하기',
+  kitOrdered: '주문했어요',
+  f_item: '상품', f_qty: '수량', f_get: '받는 방법', f_total: '금액',
+  seePlace: '가게 보기',
 
   dmSub: '예약 요청',
   todayClock: '오늘 {time}',
@@ -277,7 +302,7 @@ const EN = {
   ownerCareerRow: 'Write my career',
   ownerCareerSub: 'So guests can find you by where you trained',
   language: 'Language',
-  aboutText: 'Videos, chef careers, menus and prices in this prototype are examples made for a class and may differ from reality. Table requests and replies happen only on screen; no restaurant is contacted.',
+  aboutText: 'Videos, chef careers, menus, prices and meal kits in this prototype are examples made for a class and may differ from reality. Table requests, replies and meal kit orders happen only on screen; no restaurant is contacted.',
   credit: 'SDF26F Team B, Service Design Fundamentals, UNIST',
 
   addChefTitle: 'Add a chef',
@@ -295,6 +320,31 @@ const EN = {
   nothing: 'Nothing found',
 
   seeOnMap: 'See on map',
+
+  kitSec: 'Chef meal kits',
+  kitHomeSec: 'Meal kits from kitchens you follow',
+  kitPopTitle: 'Meal kits from {origin} alumni',
+  kitPopWhy: 'Because you follow {origin}',
+  kitPopWhyMany: 'Picked from the kitchens you follow',
+  notToday: "Don't show today",
+  kitBy: '{chef}, from {origin}',
+  kitCardSub: "{chef}'s own ingredients and recipe",
+  kitMeta: '{place}, serves {n}, {m} min',
+  kitInside: "What's inside",
+  from_supplier: "The restaurant's supplier",
+  from_kitchen: 'Made in the restaurant kitchen',
+  from_chef: 'Written by the chef',
+  kitListSrc: 'Ingredient list written by {chef}',
+  kitGet: 'How to get it',
+  get_dawn: 'Tomorrow morning delivery',
+  get_pickup: 'Pick up at the restaurant',
+  kitQty: 'Quantity',
+  qtyN: '{n}',
+  kitMore: 'More kits from {origin} alumni',
+  kitOrder: 'Order for {price}',
+  kitOrdered: 'Order placed',
+  f_item: 'Item', f_qty: 'Quantity', f_get: 'Delivery', f_total: 'Total',
+  seePlace: 'See the place',
 
   dmSub: 'Booking request',
   todayClock: 'Today {time}',

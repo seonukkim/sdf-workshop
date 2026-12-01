@@ -5,6 +5,7 @@ import { placePage } from './screens/place.js';
 import { bookWhen, bookChoose, bookWait, bookDone } from './screens/book.js';
 import { home, bookings, me, search } from './screens/tabs.js';
 import { ownerDm, ownerProfile } from './screens/owner.js';
+import { kitPage, kitDone } from './screens/kit.js';
 import { initPanel } from './panel.js';
 
 route(/^\/$/, explore);
@@ -25,6 +26,8 @@ route(/^\/book\/wait$/, bookWait);
 route(/^\/book\/done$/, bookDone);
 route(/^\/owner$/, ownerDm);
 route(/^\/owner\/profile$/, ownerProfile);
+route(/^\/kit\/done$/, kitDone);
+route(/^\/kit\/([\w-]+)$/, kitPage);
 
 // Wide screens show the phone in a frame (with the Figma status bar); phones get the app full screen.
 const FRAMED = window.matchMedia('(min-width: 600px)');

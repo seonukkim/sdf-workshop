@@ -1,6 +1,6 @@
 {
   "schema": "tmc-v8",
-  "note": "Prototype data for the final TrustMyChef prototype (Figma page Persona x UI, 11/24). Names, addresses, coordinates and photos of the six Guyeong-ri restaurants are real (HeXA Ulsan Info catalog). Video appearances, timestamps, menus, prices, replies and every A/B/C lineage place are examples made for the class prototype.",
+  "note": "Prototype data for the final TrustMyChef prototype (Figma page Persona x UI, 11/24). Names, addresses, coordinates and photos of the six Guyeong-ri restaurants are real (HeXA Ulsan Info catalog). Video appearances, timestamps, menus, prices, replies, every A/B/C lineage place and its meal kit are examples made for the class prototype.",
   "origin": {
     "at": [
       35.569038,
@@ -607,6 +607,21 @@
           "price": 49000
         }
       ],
+      "kit": {
+        "name": {
+          "ko": "코코뱅 밀키트",
+          "en": "Coq au vin kit"
+        },
+        "serves": 2,
+        "minutes": 40,
+        "price": 39000,
+        "items": [
+          { "ko": "닭 다리살 500g", "en": "Chicken thighs, 500 g", "from": "supplier" },
+          { "ko": "양송이와 베이컨", "en": "Mushrooms and bacon", "from": "supplier" },
+          { "ko": "레드와인 소스", "en": "Red wine sauce", "from": "kitchen" },
+          { "ko": "레시피 카드", "en": "Recipe card", "from": "chef" }
+        ]
+      },
       "channel": "dm",
       "reply": {
         "answer": "yes",
@@ -686,6 +701,21 @@
           "price": 24000
         }
       ],
+      "kit": {
+        "name": {
+          "ko": "생면 라구 파스타 밀키트",
+          "en": "Fresh ragu pasta kit"
+        },
+        "serves": 2,
+        "minutes": 15,
+        "price": 26000,
+        "items": [
+          { "ko": "생면 2인분", "en": "Fresh pasta for two", "from": "kitchen" },
+          { "ko": "라구 소스", "en": "Ragu sauce", "from": "kitchen" },
+          { "ko": "파르미지아노 레지아노", "en": "Parmigiano Reggiano", "from": "supplier" },
+          { "ko": "레시피 카드", "en": "Recipe card", "from": "chef" }
+        ]
+      },
       "channel": "dm",
       "reply": {
         "answer": "yes",

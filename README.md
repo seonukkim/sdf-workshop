@@ -4,7 +4,7 @@
 **Repo:** https://github.com/seonukkim/sdf-workshop  
 SDF26F Team B, Service Design Fundamentals, UNIST
 
-The final prototype, built from the Figma page **Persona × UI | 11/24** (file *Service Design Fundamentals*). Seonhyeok follows chefs and the kitchens they trained in; Chef Song runs a twelve-seat bistro and gets table requests in DM. The app does three things from the Figma board: a map of places and dishes from chefs' videos, chef backgrounds with their sources ("From Restaurant A"), and asking several places for a table at once. On top of the board, owners can write a few lines of their own career and see which places from the same kitchen are already listed.
+The final prototype, built from the Figma page **Persona × UI | 11/24** (file *Service Design Fundamentals*). Seonhyeok follows chefs and the kitchens they trained in; Chef Song runs a twelve-seat bistro and gets table requests in DM. The app does three things from the Figma board: a map of places and dishes from chefs' videos, chef backgrounds with their sources ("From Restaurant A"), and asking several places for a table at once. On top of the board, owners can write a few lines of their own career and see which places from the same kitchen are already listed, and diners can order a chef's meal kit (the team's business model idea): the ingredients the chef uses at the restaurant and the chef's recipe card, offered on Home from the kitchens they follow, on the place page and on a kit page.
 
 ## Screens
 
@@ -19,11 +19,15 @@ The final prototype, built from the Figma page **Persona × UI | 11/24** (file *
 | `/owner` | Owner gets the request in DM | 837:1736 / 840:1742 |
 | `/owner/profile` | Owner writes his career, sees the guest view and the other places from the same kitchen | not on the board |
 | `/origin/:id` | Opens the map with one kitchen's places pinned (for example `/origin/a`). The "From Restaurant A" chip, the Me tab and search lead here; the list button on the map shows the same places with each chef's career and source | not on the board |
-| `/home`, `/bookings`, `/me`, `/search` | Tabs and search | not on the board |
+| `/kit/:id` | Meal kit: price, the chef card, what is inside and where each part comes from, delivery or pickup, quantity, more kits from the same kitchen (for example `/kit/bistro-song`) | not on the board |
+| `/kit/done` | Order placed, on the booking done layout | not on the board |
+| `/home`, `/bookings`, `/me`, `/search` | Tabs and search. Home opens a meal kit pick once per visit (kits from the kitchens the diner follows, with "오늘 그만 보기"), like a delivery app's popup | not on the board |
 
 Screens that are not on the board reuse the board's parts (rows, chips, sheets, buttons, the 88 px answer card) and its colours and type (Noto Sans KR, `#CC4410`, `#1D2B42`).
 
 Corners are smaller than on the board: 4, 6 and 8 px, with no pill shapes. The team asked for this on 2026-11-29 because the very round boxes looked generated. Avatars and round icons (play, location, radio) stay circles.
+
+[`DESIGN.md`](DESIGN.md) writes down the colors, type, parts, spacing and do's and don'ts in the DESIGN.md format from getdesign.md, for anyone (or any coding agent) adding a screen.
 
 **Wide screens (1100 px and up)** show the phone next to the persona board. Each scene from "TrustMyChef에서는" has numbered buttons that move the phone to that screen, so the whole Persona × UI story can be shown without slides. Between 600 and 1099 px the phone is shown alone in a frame. Phones get the app full screen.
 
@@ -32,7 +36,7 @@ Corners are smaller than on the board: 4, 6 and 8 px, with no pill shapes. The t
 ## What is real and what is an example
 
 - **Real:** the six Guyeong-ri restaurants (names, addresses, coordinates, photos from the HeXA Ulsan Info catalog) and the map (OpenStreetMap tiles, zoom 17, the same view as the Figma frames).
-- **Examples:** which chef's video a place appeared in and the timestamps, menus and prices, every Restaurant A, B and C place, the owner replies and their timing, DMs and AI calls. Nothing is sent to a restaurant and nothing is paid. The Me tab says this in the app.
+- **Examples:** which chef's video a place appeared in and the timestamps, menus and prices, every Restaurant A, B and C place and its meal kit, the owner replies and their timing, DMs and AI calls. Kits sit only on those sample places, never on the real restaurants. Nothing is sent to a restaurant and nothing is paid. The Me tab says this in the app.
 
 ## Files
 
@@ -47,8 +51,8 @@ public/
   js/map.js           Leaflet map with the Figma pins (falls back to the Figma map picture offline)
   js/ui.js            shared parts: nav bar, rows, chef card, sheets
   js/panel.js         presenter panel
-  js/screens/         explore, place, book, tabs, owner
-  data/tmc.json       places, chefs, kitchens, menus, scripted replies
+  js/screens/         explore, place, book, tabs, owner, kit
+  data/tmc.json       places, chefs, kitchens, menus, meal kits, scripted replies
   img/ui/             icons exported from Figma
   img/p/, img/store/, img/persona/
   results/            workshop results dashboard (needs the results key)

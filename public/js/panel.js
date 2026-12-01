@@ -1,7 +1,7 @@
 // Presenter view on wide screens: the persona next to the phone, with the screens of each scene.
 // Persona copy comes from personas.js (Figma "Persona × UI | 11/24").
 
-import { S, t, L, setLang, resetDemo, onChange } from './store.js';
+import { S, t, L, setLang, resetDemo, onChange, lsSet } from './store.js';
 import { esc, ui, $ } from './util.js';
 import { go } from './router.js';
 import { PERSONAS } from './personas.js';
@@ -13,6 +13,7 @@ const STEP_PATH = {
   'place-video': '/place/eonyang-dak-kalguksu', 'place-song': '/place/bistro-song',
   'book-when': '/book', 'book-one': '/book/choose', 'book-three': '/book/choose', 'book-wait': '/book/wait', 'book-pick': '/book/wait', 'book-done': '/book/done',
   'owner-dm': '/owner', 'owner-dm-yes': '/owner', 'owner-profile': '/owner/profile', 'origin-map': '/',
+  'home-kit': '/home', kit: '/kit/bistro-song', 'kit-done': '/kit/done',
 };
 
 let who = 'seonhyeok';
@@ -37,6 +38,9 @@ export function jump(step) {
     case 'owner-dm-yes': S.owner.dm = 'nudge'; go('/owner'); break;
     case 'owner-profile': resetOwnerCopy(); go('/owner/profile'); break;
     case 'origin-map': explore('origin', { origins: ['a'] }); go('/'); break;
+    case 'home-kit': S.kitPop.shown = false; lsSet('tmc8.kitPopOff', null); go('/home'); break;
+    case 'kit': S.kit = { for: 'bistro-song', qty: 1, get: 'dawn' }; go('/kit/bistro-song'); break;
+    case 'kit-done': S.order = { placeId: 'bistro-song', qty: 1, get: 'dawn' }; S.kitPop.shown = true; go('/kit/done'); break;
     default: break;
   }
   paintActive();
