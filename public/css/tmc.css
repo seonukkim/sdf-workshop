@@ -168,7 +168,9 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 /* ------------------------------------------------------------------ common pieces */
 .thumb { flex: none; width: 48px; height: 48px; border-radius: var(--r-s); overflow: hidden; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
-.thumb-none { display: grid; place-items: center; background: var(--seg); color: var(--ink-4); font-weight: 700; font-size: 17px; }
+.thumb-none { display: grid; place-items: center; background: var(--brand-tint); color: var(--brand); --g-bg: var(--brand-tint); font-weight: 700; font-size: 17px; }
+.thumb-none .glyph { width: 56%; height: 56%; }
+.pc-img.thumb-none .glyph { width: 40px; height: 40px; }
 .thumb-icon { display: grid; place-items: center; background: var(--fill); }
 .avatar44 { flex: none; width: 44px; height: 44px; border-radius: 22px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 16px; line-height: 24px; font-weight: 700; }
 .avatar44--off { background: var(--seg); color: var(--ink-4); }
@@ -228,6 +230,8 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .hero { position: relative; height: calc(216px + var(--top)); background: var(--seg); }
 .hero-img { width: 100%; height: 100%; object-fit: cover; }
 .hero-img.thumb-none { font-size: 48px; }
+.hero-img.thumb-none .glyph { width: 104px; height: 104px; }
+.hero-img.thumb-none + .hero-scrim { display: none; } /* the scrim is for photos */
 .hero-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .15); }
 .play { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; }
 .play .ico { position: absolute; left: 0; top: 0; }
@@ -521,8 +525,22 @@ body.wide .panel { display: block; flex: 0 1 680px; min-width: 420px; max-height
 .scr-explore .place-card { bottom: calc(45% + 30px); } /* the map credit stays visible under the card */
 .scr-explore.has-card .locate { display: none; }
 
-/* brand marks: one black circle per chef or kitchen, the same on its card, its pins and its rows,
-   so the map reads who vouches for each place without lines; two marks overlap when two brands do */
+/* brand pictograms (js/glyphs.js): white on the circle; cut-outs take the circle's own colour (--g-bg) */
+.glyph { display: block; width: 62%; height: 62%; fill: currentColor; overflow: visible; }
+.glyph .k { fill: var(--g-bg, var(--ink)); }
+.glyph .ks { stroke: var(--g-bg, var(--ink)); }
+.mark { --g-bg: var(--ink); }
+.mark .glyph { width: 70%; height: 70%; }
+.mark--lg .glyph { width: 62%; height: 62%; }
+.avatar44 { --g-bg: var(--brand); }
+.avatar44 .glyph { width: 60%; height: 60%; }
+.avatar44--off { --g-bg: var(--seg); }
+.av-c { --g-bg: var(--seg); }
+.av.on .av-c { --g-bg: var(--brand); }
+.av-letter .glyph { width: 24px; height: 24px; }
+
+/* brand marks: one black circle per chef or kitchen with its pictogram, the same on its card, its pins and
+   its rows, so the map reads who vouches for each place without lines; two marks overlap when two brands do */
 .marks { display: inline-flex; flex: none; }
 .mark { display: inline-grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 10px; line-height: 1; font-weight: 700; box-shadow: 0 0 0 1.5px #fff; }
 .mark + .mark { margin-left: -4px; }

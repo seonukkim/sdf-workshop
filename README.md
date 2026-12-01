@@ -6,7 +6,7 @@ SDF26F Team B, Service Design Fundamentals, UNIST
 
 The final prototype, built from the Figma page **Persona × UI | 11/24** (file *Service Design Fundamentals*). Seonhyeok follows chefs and the kitchens they trained in; Chef Song runs a twelve-seat bistro and gets table requests in DM. The app does three things from the Figma board: a map of places and dishes from chefs' videos, chef backgrounds with their sources ("From Restaurant A"), and asking several places for a table at once. On top of the board, owners can write a few lines of their own career and see which places from the same kitchen are already listed.
 
-**The map screen shows the idea in one look (team, 2026-12-01).** The upper half is the brand map: pick a brand (a chef such as 백종원, or a kitchen such as Restaurant A or Bakery F, which stands in for a famous bakery brand) and every place tied to it carries the brand's mark on its pin and its row, the same mark as on the brand's card, with two marks when two brands vouch for one place. No lines are drawn. The lower half is "한 번에 자리 묻기": the same places with the booking conditions, pick up to three and ask them at once. The board's booking steps 1 to 3 moved onto this screen; the answers and the booked screen are the board's. Meal kits, tried on the same day, were taken out so the service stays on two things: recommendation through brands and booking.
+**The map screen shows the idea in one look (team, 2026-12-01).** The upper half is the brand map: pick a brand (a chef such as 백종원, or a kitchen such as Restaurant A or Bakery F, which stands in for a famous bakery brand) and every place tied to it carries the brand's mark on its pin and its row (a small drawing of what the brand is known for: a pot for 백종원, a microphone for 성시경, a loaf for Bakery F), the same mark as on the brand's card, with two marks when two brands vouch for one place. No lines are drawn. The lower half is "한 번에 자리 묻기": the same places with the booking conditions, pick up to three and ask them at once. The board's booking steps 1 to 3 moved onto this screen; the answers and the booked screen are the board's. Meal kits, tried on the same day, were taken out so the service stays on two things: recommendation through brands and booking.
 
 ## Screens
 
@@ -49,6 +49,7 @@ public/
   js/personas.js      persona boards, word for word from Figma
   js/map.js           Leaflet map with the Figma pins (falls back to the Figma map picture offline)
   js/ui.js            shared parts: nav bar, rows, chef card, sheets
+  js/glyphs.js        brand and food pictograms, drawn for the prototype (no faces of real people)
   js/panel.js         presenter panel
   js/screens/         explore, place, book, tabs, owner
   data/tmc.json       places, chefs, kitchens, menus, scripted replies

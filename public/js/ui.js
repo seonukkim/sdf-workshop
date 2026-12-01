@@ -3,6 +3,7 @@
 import { S, t, L, chef, origin, chefOf, img } from './store.js';
 import { esc, ui, comma, $ } from './util.js';
 import { go } from './router.js';
+import { glyph, face } from './glyphs.js';
 
 export function setChrome({ light = false } = {}) {
   document.getElementById('phone')?.classList.toggle('sb-light', light);
@@ -37,7 +38,7 @@ export function bindLinks(root) {
 export function thumb(p, cls = 'thumb') {
   const src = img(p);
   if (src) return `<span class="${cls}"><img src="${src}" alt="" loading="lazy"></span>`;
-  return `<span class="${cls} thumb-none" aria-hidden="true">${esc(L(p.name).slice(0, 1))}</span>`;
+  return `<span class="${cls} thumb-none" aria-hidden="true">${face(p.icon, esc(L(p.name).slice(0, 1)))}</span>`;
 }
 
 export function walkText(p, range = 'walk') {
@@ -87,7 +88,7 @@ export function chefBlock(c, { link = true } = {}) {
     return `<p class="chef-line">${esc(text)}</p><p class="chef-src"><b>${esc(t('source'))}</b>  ${esc(t('src_' + (e.source || 'naver')))}</p>`;
   }).join('');
   return `<div class="chef-card">
-    <span class="avatar44">${esc(L(c.initial))}</span>
+    <span class="avatar44">${glyph('toque')}</span>
     <div class="chef-info">
       <p class="chef-name">${esc(L(c.name))}</p>
       ${chip}
@@ -133,7 +134,7 @@ export function placeRow(p, { sub, right = '', radio = null, href = true, divide
     ${thumb(p)}
     <span class="row-text">
       <span class="row-name">${esc(L(p.name))}</span>
-      <span class="row-sub"><span class="row-sub-text">${marks?.length ? `<span class="marks marks--sm">${marks.map((m) => `<span class="mark">${esc(m)}</span>`).join('')}</span>` : ''}${esc(sub ?? videoSub(p, { compact: true }))}</span>${right ? `<span class="row-walk">${esc(right)}</span>` : ''}</span>
+      <span class="row-sub"><span class="row-sub-text">${marks?.length ? `<span class="marks marks--sm">${marks.map((m) => `<span class="mark">${face(m.icon, esc(m.letter))}</span>`).join('')}</span>` : ''}${esc(sub ?? videoSub(p, { compact: true }))}</span>${right ? `<span class="row-walk">${esc(right)}</span>` : ''}</span>
     </span>
     ${r}
   </${close}>`;
@@ -165,10 +166,10 @@ export function confirmSheet({ title, body = '', ok, cancel, onOk }) {
   return s;
 }
 
-// Avatar circle used in rows of chefs and kitchens (40px, Figma chef row)
-export function avatar40({ letter, on = false, label, attrs = '', add = false }) {
+// Avatar circle used in rows of chefs and kitchens (40px, Figma chef row); face is ready HTML (a pictogram)
+export function avatar40({ letter, face: inner = null, on = false, label, attrs = '', add = false }) {
   if (add) {
     return `<button type="button" class="av" ${attrs}><span class="av-c av-add">${ui('avatar-add-40', 56, 56, 'av-bg')}${ui('icon-person', 24, 24, 'av-person')}<span class="av-plus">${ui('plus-badge-18', 18, 18)}${ui('icon-plus-10', 10, 10, 'av-plus-i')}</span></span><span class="av-label">${esc(label)}</span></button>`;
   }
-  return `<button type="button" class="av${on ? ' on' : ''}" aria-pressed="${on}" ${attrs}><span class="av-c">${on ? ui('ring-46', 46, 46, 'av-ring') : ''}${ui(on ? 'avatar-on-40' : 'avatar-off-40', 56, 56, 'av-bg')}<span class="av-letter">${esc(letter)}</span></span><span class="av-label">${esc(label)}</span></button>`;
+  return `<button type="button" class="av${on ? ' on' : ''}" aria-pressed="${on}" ${attrs}><span class="av-c">${on ? ui('ring-46', 46, 46, 'av-ring') : ''}${ui(on ? 'avatar-on-40' : 'avatar-off-40', 56, 56, 'av-bg')}<span class="av-letter">${inner ?? esc(letter)}</span></span><span class="av-label">${esc(label)}</span></button>`;
 }

@@ -23,6 +23,7 @@
         "ko": "백",
         "en": "P"
       },
+      "icon": "pot",
       "about": {
         "ko": "요리연구가",
         "en": "Food entrepreneur"
@@ -42,6 +43,7 @@
         "ko": "성",
         "en": "S"
       },
+      "icon": "mic",
       "about": {
         "ko": "가수, 먹을텐데",
         "en": "Singer, food show host"
@@ -61,6 +63,7 @@
         "ko": "정",
         "en": "J"
       },
+      "icon": "onigiri",
       "about": {
         "ko": "일식 셰프",
         "en": "Japanese food chef"
@@ -80,6 +83,7 @@
         "ko": "안",
         "en": "A"
       },
+      "icon": "cloche",
       "about": {
         "ko": "모수 셰프",
         "en": "Chef of Mosu"
@@ -101,6 +105,7 @@
         "ko": "최",
         "en": "C"
       },
+      "icon": "salt",
       "about": {
         "ko": "셰프",
         "en": "Chef"
@@ -120,6 +125,7 @@
         "ko": "이",
         "en": "L"
       },
+      "icon": "wok",
       "about": {
         "ko": "중식 셰프",
         "en": "Chinese food chef"
@@ -139,6 +145,7 @@
         "ko": "또",
         "en": "T"
       },
+      "icon": "again",
       "about": {
         "ko": "맛집 유튜브",
         "en": "Food YouTube channel"
@@ -153,6 +160,7 @@
         "en": "Restaurant A"
       },
       "initial": "A",
+      "icon": "wine",
       "about": {
         "ko": "미쉐린 2스타 프렌치 레스토랑",
         "en": "French restaurant with 2 Michelin stars"
@@ -165,6 +173,7 @@
         "en": "Restaurant B"
       },
       "initial": "B",
+      "icon": "sujeo",
       "about": {
         "ko": "한식 파인다이닝",
         "en": "Korean fine dining"
@@ -177,6 +186,7 @@
         "en": "School C"
       },
       "initial": "C",
+      "icon": "school",
       "about": {
         "ko": "요리학교",
         "en": "Culinary school"
@@ -189,6 +199,7 @@
         "en": "Bakery F"
       },
       "initial": "F",
+      "icon": "bread",
       "about": {
         "ko": "지역을 대표하는 빵집",
         "en": "A city's best-known bakery"
@@ -203,6 +214,7 @@
         "en": "Restaurant D"
       },
       "initial": "D",
+      "icon": "pizza",
       "about": {
         "ko": "이탈리안 레스토랑",
         "en": "Italian restaurant"
@@ -215,6 +227,7 @@
         "en": "Hotel E"
       },
       "initial": "E",
+      "icon": "bed",
       "about": {
         "ko": "호텔 레스토랑",
         "en": "Hotel restaurant"
@@ -664,6 +677,7 @@
         "ko": "파스타",
         "en": "Pasta"
       },
+      "icon": "pasta",
       "kind": {
         "ko": "파스타",
         "en": "Pasta"
@@ -743,6 +757,7 @@
         "ko": "브런치 카페",
         "en": "Brunch cafe"
       },
+      "icon": "coffee",
       "kind": {
         "ko": "브런치 카페",
         "en": "Brunch cafe"
@@ -822,6 +837,7 @@
         "ko": "수제버거",
         "en": "Burger joint"
       },
+      "icon": "burger",
       "kind": {
         "ko": "수제버거",
         "en": "Burger joint"
@@ -901,6 +917,7 @@
         "ko": "소금빵",
         "en": "Salt bread"
       },
+      "icon": "croissant",
       "kind": {
         "ko": "베이커리 카페",
         "en": "Bakery cafe"
@@ -980,6 +997,7 @@
         "ko": "우유식빵",
         "en": "Milk bread"
       },
+      "icon": "toast",
       "kind": {
         "ko": "베이커리 카페",
         "en": "Bakery cafe"

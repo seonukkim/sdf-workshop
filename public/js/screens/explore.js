@@ -8,6 +8,7 @@
 import { S, t, L, chef, origin, followedChefs, followedOrigins, placesForChef, placesForOrigin, img, saveFollows, visiblePlaces, brandOf, brandsOf } from '../store.js';
 import { esc, ui, toast, $, eul } from '../util.js';
 import { mountMap } from '../map.js';
+import { face } from '../glyphs.js';
 import { navBar, bindLinks, videoSub, walkText, placeRow, lineageRow, openSheet, insetTop, setChrome } from '../ui.js';
 import { go } from '../router.js';
 import { candidates, condChips, editConditions, startRun, MAX } from './book.js';
@@ -70,14 +71,14 @@ export function explore(root) {
       id: p.id,
       at: p.pinAt || p.at,
       label: L(p.pin),
-      marks: brandsOf(p).map((x) => x.letter),
+      marks: brandsOf(p),
       state: b.picks.includes(p.id) ? 'fill' : ex.focus === p.id ? 'view' : 'base',
     }));
   }
 
   // A brand card: the brand's mark (the same one its places carry), its name and who it is.
   const brandCard = (kind, x, on) => `<button type="button" class="brand-card${on ? ' on' : ''}" aria-pressed="${on}" data-${kind}="${x.id}">
-      <span class="mark mark--lg">${esc(kind === 'chef' ? L(x.initial) : x.initial)}</span>
+      <span class="mark mark--lg">${face(x.icon, esc(kind === 'chef' ? L(x.initial) : x.initial))}</span>
       <span class="brand-text"><span class="brand-name">${esc(L(x.name))}</span><span class="brand-sub">${esc(L(x.about))}</span></span>
     </button>`;
   const addCard = (kind) => `<button type="button" class="brand-card brand-card--add" data-add="${kind}">
@@ -103,7 +104,7 @@ export function explore(root) {
     if (!p) return '';
     const src = img(p);
     return `<a class="place-card" href="/place/${p.id}" data-go="/place/${p.id}">
-      ${src ? `<span class="pc-img"><img src="${src}" alt=""></span>` : `<span class="pc-img thumb-none">${esc(L(p.name).slice(0, 1))}</span>`}
+      ${src ? `<span class="pc-img"><img src="${src}" alt=""></span>` : `<span class="pc-img thumb-none">${face(p.icon, esc(L(p.name).slice(0, 1)))}</span>`}
       <span class="pc-text">
         <span class="pc-title">${esc(L(p.name))}</span>
         <span class="pc-sub">${esc(brandSub(p, brandOf(p)))}</span>
@@ -130,7 +131,7 @@ export function explore(root) {
     $('#cands', root).innerHTML = cands.length
       ? cands.map((p) => {
         const brs = brandsOf(p);
-        return placeRow(p, { sub: brandSub(p, brs[0]), marks: brs.map((x) => x.letter), right: walkText(p, b.range), radio: b.picks.includes(p.id), href: false });
+        return placeRow(p, { sub: brandSub(p, brs[0]), marks: brs, right: walkText(p, b.range), radio: b.picks.includes(p.id), href: false });
       }).join('')
       : `<p class="empty">${esc(t(ex.mode === 'video' ? 'pickChefFirst' : 'pickOriginFirst'))}</p>`;
     const ask = $('#ask', root);
@@ -138,14 +139,24 @@ export function explore(root) {
     ask.textContent = n === 0 ? t('pickPlaces') : (S.lang === 'en' && n > 1 ? t('askNs', { n }) : t('askN', { n }));
   }
 
+  let rowMode = null;
   function refresh() {
     const cands = candidates();
     if (ex.focus && !cands.some((p) => p.id === ex.focus)) ex.focus = null;
     scr.dataset.view = ex.view;
     scr.classList.toggle('has-card', !!ex.focus && ex.view === 'map');
     scr.classList.toggle('collapsed', ex.collapsed);
+    // the brand row keeps its scroll across redraws; on a new mode it opens at the first picked brand
+    const keep = rowMode === ex.mode ? $('#mode-card .brand-row', root)?.scrollLeft : null;
     $('#mode-card', root).innerHTML = modeCard();
     $('#mode-card', root).hidden = ex.collapsed;
+    const row = $('#mode-card .brand-row', root);
+    if (row && !ex.collapsed) {
+      const on = row.querySelector('.brand-card.on');
+      if (keep != null) row.scrollLeft = keep;
+      else if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 20;
+      rowMode = ex.mode;
+    }
     $('#expand', root).hidden = !ex.collapsed;
     const vs = $('#view-switch', root);
     vs.innerHTML = ex.view === 'map' ? ui('icon-list', 20) : ui('icon-map', 20);
@@ -216,7 +227,7 @@ export function openAddSheet(kind, after) {
     const letter = isChef ? L(x.initial) : x.initial;
     const sub = isChef ? t('chefCount', { n: placesForChef(x.id).length }) : L(x.about);
     return `<div class="add-row">
-      <span class="avatar44 ${on ? '' : 'avatar44--off'}">${esc(letter)}</span>
+      <span class="avatar44 ${on ? '' : 'avatar44--off'}">${face(x.icon, esc(letter))}</span>
       <span class="add-text"><span class="add-name">${esc(L(x.name))}</span><span class="add-sub">${esc(sub)}</span></span>
       <button type="button" class="chip-btn${on ? ' done' : ''}" data-follow="${x.id}" ${on ? 'disabled' : ''}>${esc(t(on ? 'added' : 'add'))}</button>
     </div>`;

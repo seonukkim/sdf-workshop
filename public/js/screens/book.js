@@ -8,6 +8,7 @@ import { esc, ui, toast, $, ro, seoulNow } from '../util.js';
 import { mountMap } from '../map.js';
 import { bindLinks, videoSub, openSheet, confirmSheet, insetTop, setChrome } from '../ui.js';
 import { go } from '../router.js';
+import { face } from '../glyphs.js';
 
 export const MAX = 3;
 const WHEN_FIXED = ['now', '30', '60'];
@@ -162,7 +163,7 @@ export function bookWait(root) {
       ? `<span class="ans-radio">${ui(on ? 'radio-on-24' : 'radio-off-24', 24)}${on ? ui('check-white-14b', 14, 14, 'ans-check') : ''}</span>` : '';
     const src = img(p);
     return `<button type="button" class="ans ans--${r.state}${on ? ' on' : ''}" data-ans="${r.id}" ${r.state === 'yes' ? '' : 'aria-disabled="true"'}>
-      ${src ? `<span class="ans-thumb"><img src="${src}" alt=""></span>` : `<span class="ans-thumb thumb-none">${esc(L(p.name).slice(0, 1))}</span>`}
+      ${src ? `<span class="ans-thumb"><img src="${src}" alt=""></span>` : `<span class="ans-thumb thumb-none">${face(p.icon, esc(L(p.name).slice(0, 1)))}</span>`}
       <span class="ans-text"><span class="ans-name">${esc(L(p.name))}</span><span class="ans-sub">${esc(videoSub(p))}</span>${status}</span>
       ${radio}
     </button>`;

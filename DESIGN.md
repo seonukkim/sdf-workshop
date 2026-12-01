@@ -6,14 +6,14 @@ The design rules of this prototype, written in the DESIGN.md format used on getd
 
 A map first utility for people who pick restaurants by the chef. White surfaces, navy ink and a single warm orange for actions and selection. Trust comes from information (a chef's career line and where that claim comes from), so text carries the screen and decoration stays out: no gradients, no emoji, no illustration.
 
-The unit of trust is the brand: a chef (백종원, 성시경) or a kitchen (Restaurant A, Bakery F). A brand has one black mark. The mark sits on the brand's card and on every place tied to it, so the map shows who vouches for what at a glance. The map screen is half brands, half booking: the upper half finds places through brands, the lower half asks them for a table.
+The unit of trust is the brand: a chef (백종원, 성시경) or a kitchen (Restaurant A, Bakery F). A brand has one mark: a small drawing of what it is known for, white on a black circle (a pot for 백종원, a microphone for 성시경, a loaf for Bakery F). The mark sits on the brand's card and on every place tied to it, so the map shows who vouches for what at a glance. The map screen is half brands, half booking: the upper half finds places through brands, the lower half asks them for a table.
 
 ## 2. Color Palette & Roles
 
 | Token | Value | Role |
 |---|---|---|
 | `--brand` | #CC4410 | primary buttons, selected state, pins, lineage chip text |
-| `--brand-tint` | #FFF3EC | selected option fill, active nav pill |
+| `--brand-tint` | #FFF3EC | selected option fill, active nav pill, places without a photo |
 | `--brand-10` | rgba(204, 68, 16, .1) | lineage chip and status chip fill |
 | `--ink` | #1D2B42 | titles, body text, brand marks |
 | `--ink-2` | #3A4658 | second line on cards |
@@ -23,7 +23,7 @@ The unit of trust is the brand: a chef (백종원, 성시경) or a kitchen (Rest
 | `--src` | #8C99A8 | source lines ("출처") |
 | `--line` | #E6E9EE | borders and dividers |
 | `--fill` | #F5F6F8 | inputs, secondary button |
-| `--seg` | #F1F2F5 | segmented control track, places without a photo |
+| `--seg` | #F1F2F5 | segmented control track, brands not followed yet |
 | `--off` | #E9ECF0 | disabled button |
 | map | #F2EFE9 | map background before tiles load |
 
@@ -36,8 +36,8 @@ Noto Sans KR 400, 500 and 700 from Google Fonts, then system-ui, Apple SD Gothic
 | Role | Size / line | Weight | Where |
 |---|---|---|---|
 | Done title | 24 / 38 | 700 | booking done, order done |
-| Page title | 22 / 32 | 700 | tabs, place name, kit name |
-| Sheet title | 20 / 30 | 700 | bottom sheets, kit price |
+| Page title | 22 / 32 | 700 | tabs, place name |
+| Sheet title | 20 / 30 | 700 | bottom sheets |
 | Flow header | 18 / 28 | 700 | booking steps |
 | Section title | 16 / 24 | 700 | sections, card titles |
 | Body | 15 / 22 | 400, 500 | rows, menu, names |
@@ -53,9 +53,10 @@ Noto Sans KR 400, 500 and 700 from Google Fonts, then system-ui, Apple SD Gothic
 - **Floating button** `.fab`: 48 px, brand, `--shadow-1`, over the map only.
 - **Options** `.opt`: 40 px (34 px small), 1 px `--line`, 6 px corners; selected is a 1.5 px brand border on `--brand-tint` with brand text.
 - **Cards**: white, 8 px corners, 16 px padding. On a white page they get a 1 px `--line` border (`.bk-card`, `.summary`, `.entry`); over the map they get `--shadow-1` instead (`.place-card`).
-- **Thumbnails**: 48 px in rows, 56 px in answer and booking cards, 112 × 64 in the pin card; 4 px corners. A place without a photo shows its first letter on `--seg`.
+- **Thumbnails**: 48 px in rows, 56 px in answer and booking cards, 112 × 64 in the pin card; 4 px corners. A place without a photo shows a drawing of its food in `--brand` on `--brand-tint`.
 - **Brand card** `.brand-card`: 150 × 60, 1 px `--line`, 8 px corners; a 34 px mark, the name (14 / 20 at 700) and who the brand is (11 / 16, `--ink-3`). Picked: 1.5 px brand border on `--brand-tint`. The cards sit in the map card and scroll sideways.
-- **Brand mark** `.mark`: a black (`--ink`) circle with the brand's initial in white, 18 px on pins, 16 px in rows, 34 px on cards. Up to two marks overlap with a white ring when two brands vouch for one place.
+- **Brand mark** `.mark`: a black (`--ink`) circle with the brand's pictogram in white, 18 px on pins, 16 px in rows, 34 px on cards. Up to two marks overlap with a white ring when two brands vouch for one place.
+- **Pictograms** `js/glyphs.js`: drawn for this prototype on a 24 unit grid, filled shapes with strokes of about 2 units; cut-outs take the circle's own color (`--g-bg`) so they read as holes. Each one names a brand or a food; none is decoration. Real people get an object they are known for, never a face: 백종원 a pot, 성시경 a microphone, 정호영 a rice ball, 안성재 a cloche, 최현석 a salt shaker, 이연복 a wok over a flame, 또간집 a house inside a turning arrow. Kitchens get their food or trade: A a wine glass, B a spoon and chopsticks, C a graduation cap, D a slice of pizza, E a bed, F a loaf. A restaurant's own chef wears a chef's hat. Avatars show the same drawing in white on orange. The drawing fills 70% of a mark and about 60% of an avatar or card mark.
 - **Chips** (`.lineage-chip`, `.status-chip`, `.time-chip`): 4 px corners.
 - **Pins**: 26 px label with a 1.5 px brand border and 4 px corners, pointer below; the brand marks lead the label. A picked place turns orange.
 - **Circles**: avatars (44 and 40 px), play button, location dot, radio buttons. Nothing else is round.
@@ -86,6 +87,7 @@ Do
 - Copy text from the Figma frames word for word; new copy is short, plain and polite (해요체).
 - Put a source under every claim about a chef or an ingredient.
 - Show who vouches for a place on the place itself: the brand's mark on its pin and its row.
+- Give a new brand its own pictogram before it goes on the map; an initial is only the fallback.
 - Recommend only from what the diner follows (chefs, kitchens), never from payment.
 - Keep tap areas at least 44 px, even when the icon or text is smaller.
 - Keep KO and EN strings together in `public/js/i18n.js`.
@@ -97,7 +99,7 @@ Don't
 - Middle dots or long dashes in copy.
 - Lines drawn between brands and places; they cross into a net. Matching marks carry the link.
 - Star ratings or review counts. Interviewees said delivery app ratings are inflated (INF-03, ENT-04).
-- Photos of real people, or real names on products or offers that do not exist. A brand shows as its mark, its name and what it is.
+- Photos or drawn faces of real people, or real names on products or offers that do not exist. A brand shows as its mark, its name and what it is.
 
 ## 8. Responsive Behavior
 
@@ -110,4 +112,4 @@ Phones get the app full screen, with safe areas from `env()`. From 600 px the ph
 ## Known gaps
 
 - `--ink-4` and `--src` are about 3:1 against white, below the 4.5:1 that WCAG asks of small text. They come from the board and carry walk times and sources, so changing them is a team decision.
-- Places without a photo (the sample lineage places) show a letter tile.
+- The pictograms were drawn for the prototype, not with the brands; a real service would agree each one with its brand.

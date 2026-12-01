@@ -4,6 +4,7 @@ import { S, t, L, place, followedChefs, followedOrigins, placesForChef, placesFo
 import { esc, ui, $ } from '../util.js';
 import { navBar, bindLinks, placeRow, lineageRow, walkText, avatar40, setChrome } from '../ui.js';
 import { go, back } from '../router.js';
+import { glyph, face } from '../glyphs.js';
 import { summaryCard, bindStoreActions, bookingTime, cancelBookingFlow } from './book.js';
 import { openAddSheet, showOriginOnMap } from './explore.js';
 
@@ -11,7 +12,7 @@ function bookingCard(bk) {
   const p = place(bk.placeId);
   const src = img(p);
   return `<a class="bk-card" href="/bookings" data-go="/bookings">
-    ${src ? `<span class="ans-thumb"><img src="${src}" alt=""></span>` : `<span class="ans-thumb thumb-none">${esc(L(p.name).slice(0, 1))}</span>`}
+    ${src ? `<span class="ans-thumb"><img src="${src}" alt=""></span>` : `<span class="ans-thumb thumb-none">${face(p.icon, esc(L(p.name).slice(0, 1)))}</span>`}
     <span class="ans-text"><span class="ans-name">${esc(L(p.name))}</span><span class="ans-sub">${esc(bookingTime(bk))}, ${esc(S.lang === 'ko' ? `${bk.party}명` : `${bk.party} people`)}</span><span class="ans-yes">${esc(t('confirmed'))}</span></span>
     ${ui('icon-chevron-20', 20, 20, 'pc-chev')}
   </a>`;
@@ -75,17 +76,17 @@ export function me(root) {
       </header>
       <section class="sec">
         <h2 class="sec-title">${esc(t('followChefs'))}</h2>
-        <div class="av-row av-row--wrap">${cs.map((c) => avatar40({ letter: L(c.initial), on: true, label: L(S.lang === 'ko' ? c.name : c.short), attrs: `data-chef="${c.id}"` })).join('')}${avatar40({ add: true, label: t('addChef'), attrs: 'data-add="chef"' })}</div>
+        <div class="av-row av-row--wrap">${cs.map((c) => avatar40({ face: face(c.icon, esc(L(c.initial))), on: true, label: L(S.lang === 'ko' ? c.name : c.short), attrs: `data-chef="${c.id}"` })).join('')}${avatar40({ add: true, label: t('addChef'), attrs: 'data-add="chef"' })}</div>
       </section>
       <section class="sec">
         <h2 class="sec-title">${esc(t('followOrigins'))}</h2>
-        <div class="av-row av-row--wrap av-row--origin">${os.map((o) => avatar40({ letter: o.initial, on: true, label: L(o.name), attrs: `data-origin="${o.id}"` })).join('')}${avatar40({ add: true, label: t('addOrigin'), attrs: 'data-add="origin"' })}</div>
+        <div class="av-row av-row--wrap av-row--origin">${os.map((o) => avatar40({ face: face(o.icon, esc(o.initial)), on: true, label: L(o.name), attrs: `data-origin="${o.id}"` })).join('')}${avatar40({ add: true, label: t('addOrigin'), attrs: 'data-add="origin"' })}</div>
       </section>
       <section class="sec">
         <h2 class="sec-title">${esc(t('forOwners'))}</h2>
         <div class="rows">
           <a class="row row--div" href="/owner" data-go="/owner"><span class="thumb thumb-icon">${ui('tmc-icon-28', 28)}</span><span class="row-text"><span class="row-name">${esc(t('ownerDmRow'))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('ownerDmSub'))}</span></span></span>${ui('icon-chevron-20', 20, 20, 'row-chev')}</a>
-          <a class="row" href="/owner/profile" data-go="/owner/profile"><span class="thumb thumb-icon"><span class="avatar44 avatar44--sm">${esc(S.lang === 'ko' ? '송' : 'S')}</span></span><span class="row-text"><span class="row-name">${esc(t('ownerCareerRow'))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('ownerCareerSub'))}</span></span></span>${ui('icon-chevron-20', 20, 20, 'row-chev')}</a>
+          <a class="row" href="/owner/profile" data-go="/owner/profile"><span class="thumb thumb-icon"><span class="avatar44 avatar44--sm">${glyph('toque')}</span></span><span class="row-text"><span class="row-name">${esc(t('ownerCareerRow'))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('ownerCareerSub'))}</span></span></span>${ui('icon-chevron-20', 20, 20, 'row-chev')}</a>
         </div>
       </section>
       <section class="sec">
@@ -135,8 +136,8 @@ export function search(root) {
     const places = S.data.places.filter((p) => has(p.name) || has(p.pin) || has(p.kind) || has(p.chef?.name) || p.menu.some((m) => has(m.name)));
     if (!chefs.length && !origins.length && !places.length) return `<p class="empty">${esc(t('nothing'))}</p>`;
     let html = '';
-    if (chefs.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_chefs'))}</h2><div class="rows">${chefs.map((c) => `<button type="button" class="row row--div" data-chef="${c.id}"><span class="thumb thumb-icon"><span class="avatar44">${esc(L(c.initial))}</span></span><span class="row-text"><span class="row-name">${esc(L(c.name))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('chefCount', { n: placesForChef(c.id).length }))}</span></span></span></button>`).join('')}</div></section>`;
-    if (origins.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_origins'))}</h2><div class="rows">${origins.map((o) => `<button type="button" class="row row--div" data-origin="${o.id}"><span class="thumb thumb-icon"><span class="avatar44">${esc(o.initial)}</span></span><span class="row-text"><span class="row-name">${esc(L(o.name))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('originCount', { n: placesForOrigin(o.id).length }))}</span></span></span></button>`).join('')}</div></section>`;
+    if (chefs.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_chefs'))}</h2><div class="rows">${chefs.map((c) => `<button type="button" class="row row--div" data-chef="${c.id}"><span class="thumb thumb-icon"><span class="avatar44">${face(c.icon, esc(L(c.initial)))}</span></span><span class="row-text"><span class="row-name">${esc(L(c.name))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('chefCount', { n: placesForChef(c.id).length }))}</span></span></span></button>`).join('')}</div></section>`;
+    if (origins.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_origins'))}</h2><div class="rows">${origins.map((o) => `<button type="button" class="row row--div" data-origin="${o.id}"><span class="thumb thumb-icon"><span class="avatar44">${face(o.icon, esc(o.initial))}</span></span><span class="row-text"><span class="row-name">${esc(L(o.name))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('originCount', { n: placesForOrigin(o.id).length }))}</span></span></span></button>`).join('')}</div></section>`;
     if (places.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_places'))}</h2><div class="rows">${places.map((p) => placeRow(p, { right: walkText(p) })).join('')}</div></section>`;
     return html;
   }

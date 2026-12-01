@@ -112,8 +112,8 @@ export function visiblePlaces() {
 // or the picked kitchens its chef came from; else its own first chef or kitchen.
 export function brandsOf(p) {
   const ex = S.explore;
-  const asChef = (id) => { const c = chef(id); return c && { kind: 'chef', id: c.id, letter: L(c.initial), item: c }; };
-  const asOrigin = (id) => { const o = origin(id); return o && { kind: 'origin', id: o.id, letter: o.initial, item: o }; };
+  const asChef = (id) => { const c = chef(id); return c && { kind: 'chef', id: c.id, letter: L(c.initial), icon: c.icon, item: c }; };
+  const asOrigin = (id) => { const o = origin(id); return o && { kind: 'origin', id: o.id, letter: o.initial, icon: o.icon, item: o }; };
   const vids = (p.videos || []).map((v) => v.chef);
   const os = originsOf(p);
   let out = [];
