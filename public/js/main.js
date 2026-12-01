@@ -1,4 +1,5 @@
-import { S, onChange, origin } from './store.js';
+import { S, t, onChange, origin } from './store.js';
+import { esc } from './util.js';
 import { route, initRouter, render } from './router.js';
 import { explore, showOriginOnMap } from './screens/explore.js';
 import { placePage } from './screens/place.js';
@@ -49,7 +50,9 @@ async function boot() {
     const res = await fetch('/data/tmc.json');
     S.data = await res.json();
   } catch {
-    document.getElementById('app').innerHTML = '<p class="empty">데이터를 불러오지 못했어요. 새로고침해 주세요. / Could not load data. Please reload.</p>';
+    const app = document.getElementById('app');
+    app.innerHTML = `<div class="empty"><p>${esc(t('loadErr'))}</p><button type="button" class="text-btn" id="retry">${esc(t('retry'))}</button></div>`;
+    app.querySelector('#retry').addEventListener('click', () => location.reload());
     return;
   }
   initRouter();
@@ -57,5 +60,17 @@ async function boot() {
   if (WIDE.matches) initPanel();
   else WIDE.addEventListener('change', () => { if (WIDE.matches && !document.querySelector('#panel .panel-in')) initPanel(); }, { once: true });
 }
+
+// The sideways strips (brand cards, conditions, options) hide their scrollbars, so with a mouse the wheel moves
+// them sideways; at either end the wheel scrolls the page as usual. Trackpads already scroll sideways.
+document.addEventListener('wheel', (e) => {
+  if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+  const strip = e.target.closest?.('.brand-row, .cond, .opts, .av-row');
+  if (!strip || strip.scrollWidth <= strip.clientWidth + 1) return;
+  const end = strip.scrollWidth - strip.clientWidth - 1;
+  if ((e.deltaY < 0 && strip.scrollLeft <= 0) || (e.deltaY > 0 && strip.scrollLeft >= end)) return;
+  e.preventDefault();
+  strip.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 16 : 1);
+}, { passive: false });
 
 boot();

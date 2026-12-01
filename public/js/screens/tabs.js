@@ -1,8 +1,8 @@
 // Screens Figma does not draw (home, bookings, me, search), built from the same components.
 
 import { S, t, L, place, followedChefs, followedOrigins, placesForChef, placesForOrigin, videoPlaces, img, setLang } from '../store.js';
-import { esc, ui, $ } from '../util.js';
-import { navBar, bindLinks, placeRow, lineageRow, walkText, avatar40, setChrome } from '../ui.js';
+import { esc, ui, $, $$ } from '../util.js';
+import { navBar, bindLinks, placeRow, lineageRow, walkText, avatar40, setChrome, syncInert, focusHeading } from '../ui.js';
 import { go, back } from '../router.js';
 import { glyph, face } from '../glyphs.js';
 import { summaryCard, bindStoreActions, bookingTime, cancelBookingFlow } from './book.js';
@@ -59,7 +59,7 @@ export function bookings(root) {
   bindLinks(root);
   bindStoreActions(root);
   // on the screen, not the root: the screen redraws itself after a cancel
-  $('.scr', root).addEventListener('click', (e) => { if (e.target.closest('#cancel')) cancelBookingFlow(() => bookings(root)); });
+  $('.scr', root).addEventListener('click', (e) => { if (e.target.closest('#cancel')) cancelBookingFlow(() => { bookings(root); focusHeading(root); }); });
   return null;
 }
 
@@ -91,7 +91,7 @@ export function me(root) {
       </section>
       <section class="sec">
         <h2 class="sec-title">${esc(t('language'))}</h2>
-        <div class="opts"><button type="button" class="opt${S.lang === 'ko' ? ' on' : ''}" data-lang="ko">한국어</button><button type="button" class="opt${S.lang === 'en' ? ' on' : ''}" data-lang="en">English</button></div>
+        <div class="opts"><button type="button" class="opt${S.lang === 'ko' ? ' on' : ''}" aria-pressed="${S.lang === 'ko'}" lang="ko" data-lang="ko">한국어</button><button type="button" class="opt${S.lang === 'en' ? ' on' : ''}" aria-pressed="${S.lang === 'en'}" lang="en" data-lang="en">English</button></div>
       </section>
       <p class="about">${esc(t('aboutText'))}<br>${esc(t('credit'))}<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${esc(t('osm'))}</a></p>
     </div>
@@ -107,7 +107,8 @@ export function me(root) {
     const o = e.target.closest('[data-origin]');
     if (o) { showOriginOnMap(o.dataset.origin); go('/'); return; }
     const a = e.target.closest('[data-add]');
-    if (a) openAddSheet(a.dataset.add, () => me(root));
+    // the page redraws under the open sheet, which stays open (before, the redraw removed it after one add)
+    if (a) openAddSheet(a.dataset.add, () => { const layers = $$('.sheet-layer', root); me(root); root.append(...layers); syncInert(root); });
   });
   return null;
 }
@@ -118,7 +119,7 @@ export function search(root) {
   root.innerHTML = `<div class="scr scr-search">
     <header class="search-head">
       <button type="button" class="head-back" id="back" aria-label="${esc(t('back'))}">${ui('icon-back-22', 22)}</button>
-      <label class="search search--field">${ui('icon-search', 20)}<input id="q" type="search" placeholder="${esc(t('search'))}" autocomplete="off" enterkeyhint="search"></label>
+      <label class="search search--field">${ui('icon-search', 20)}<input id="q" type="search" placeholder="${esc(t('search'))}" aria-label="${esc(t('search'))}" autocomplete="off" enterkeyhint="search"></label>
     </header>
     <div class="page page--search" id="results"></div>
   </div>`;

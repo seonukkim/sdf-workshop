@@ -39,7 +39,7 @@ const KO = {
 
   bookTitle: '예약하기',
   bookSub: '조건에 맞는 내 주변 가게를 보여드려요',
-  party: '인원', partyN: '{n}명',
+  party: '인원', partyN: '{n}명', partyLess: '인원 줄이기', partyMore: '인원 늘리기',
   when: '언제',
   w_now: '지금', w_30: '30분 뒤', w_60: '1시간 뒤',
   w_pick: '시간 정하기',
@@ -49,6 +49,7 @@ const KO = {
   range: '범위', r_walk: '걸어서 10분', r_drive: '차로 10분',
   seeNearby: '내 주변 가게 보기',
   close: '닫기',
+  loadErr: '데이터를 불러오지 못했어요', retry: '다시 불러오기',
   nearby: '내 주변 가게',
   nSelected: '{n}곳 골랐어요',
   askN: '{n}곳에 물어보기',
@@ -207,7 +208,7 @@ const EN = {
 
   bookTitle: 'Book a table',
   bookSub: "We'll show places near you that fit",
-  party: 'Party', partyN: '{n}',
+  party: 'Party', partyN: '{n}', partyLess: 'Fewer people', partyMore: 'More people',
   when: 'When',
   w_now: 'Now', w_30: 'In 30 min', w_60: 'In 1 hr',
   w_pick: 'Pick a time',
@@ -217,6 +218,7 @@ const EN = {
   range: 'Range', r_walk: '10 min walk', r_drive: '10 min drive',
   seeNearby: 'See places near me',
   close: 'Close',
+  loadErr: 'Could not load the data', retry: 'Try again',
   nearby: 'Places near you',
   nSelected: '{n} selected',
   askN: 'Ask {n} place',

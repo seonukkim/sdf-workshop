@@ -31,7 +31,11 @@ export function mountMap(el, opts) {
 
 function leaflet(el, opts) {
   const L = window.L;
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; // no tile fades or zoom slides
   const map = L.map(el, {
+    fadeAnimation: !still,
+    zoomAnimation: !still,
+    markerZoomAnimation: !still,
     zoomControl: false,
     attributionControl: false,
     scrollWheelZoom: false,

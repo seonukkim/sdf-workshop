@@ -2,7 +2,7 @@
 // (owners write a few career lines and see the places from the same kitchen before saving).
 
 import { S, t, L, place, chefOf, allOrigins, origin, placesForOrigin, saveOwner } from '../store.js';
-import { esc, ui, toast, $, ga } from '../util.js';
+import { esc, ui, toast, $, ga, keepFocus } from '../util.js';
 import { bindLinks, chefBlock, lineageRow, setChrome } from '../ui.js';
 import { back } from '../router.js';
 import { whenLabel } from './book.js';
@@ -21,9 +21,9 @@ export function ownerDm(root) {
     <header class="dm-head">
       <button type="button" class="dm-back" id="back" aria-label="${esc(t('back'))}">${ui('icon-back-22', 22)}</button>
       ${ui('tmc-icon-32', 32, 32, 'dm-logo')}
-      <div class="dm-titles"><p class="dm-title">TrustMyChef</p><p class="dm-sub">${esc(t('dmSub'))}</p></div>
+      <div class="dm-titles"><h1 class="dm-title">TrustMyChef</h1><p class="dm-sub">${esc(t('dmSub'))}</p></div>
     </header>
-    <div class="dm-body" id="dm-body"></div>
+    <div class="dm-body" id="dm-body" tabindex="-1"></div>
     <div class="dm-input" aria-hidden="true">${esc(t('message'))}</div>
   </div>`;
   const body = $('#dm-body', root);
@@ -74,7 +74,8 @@ export function ownerDm(root) {
     const d = e.target.closest('[data-dm]');
     if (!d || S.owner.dm) return;
     S.owner.dm = d.dataset.dm;
-    paint();
+    // the answer buttons turn disabled, so the keyboard moves to the conversation
+    keepFocus(root, paint, body);
     if (S.owner.dm === 'yes') {
       later.push(setTimeout(() => { S.owner.dm = 'booked'; paint(); }, 1400));
       later.push(setTimeout(() => { S.owner.dm = 'nudge'; paint(); }, 2600));
@@ -182,18 +183,31 @@ export function ownerProfile(root) {
     const inp = e.target.closest('input[data-k]');
     if (!inp) return;
     rows[Number(inp.dataset.i)][inp.dataset.k] = inp.value;
+    if (inp.value.trim()) inp.removeAttribute('aria-invalid');
     paintLive();
   });
   root.addEventListener('click', (e) => {
     if (e.target.closest('#back')) { back('/me'); return; }
     const s = e.target.closest('[data-src]');
-    if (s) { rows[Number(s.dataset.i)].source = s.dataset.src; paintAll(); return; }
+    if (s) { rows[Number(s.dataset.i)].source = s.dataset.src; keepFocus(root, paintAll); return; }
     const r = e.target.closest('[data-remove]');
-    if (r) { rows.splice(Number(r.dataset.remove), 1); paintAll(); return; }
-    if (e.target.closest('#add')) { if (rows.length < 3) rows.push({ where: '', note: '', years: '', role: '', source: 'naver' }); paintAll(); return; }
+    if (r) { rows.splice(Number(r.dataset.remove), 1); keepFocus(root, paintAll, () => $('#add', root)); return; }
+    if (e.target.closest('#add')) {
+      if (rows.length < 3) rows.push({ where: '', note: '', years: '', role: '', source: 'naver' });
+      paintAll();
+      // from the keyboard (Enter or Space), go straight into the new entry; a tap does not pop up the keyboard
+      if (e.detail === 0) $(`input[data-i="${rows.length - 1}"][data-k="where"]`, root)?.focus();
+      return;
+    }
     if (e.target.closest('#save')) {
       const entries = toEntries(rows);
-      if (!entries.length) { toast(t('needWhere')); return; }
+      if (!entries.length) {
+        toast(t('needWhere'));
+        const first = $('input[data-k="where"]', root);
+        first?.setAttribute('aria-invalid', 'true');
+        first?.focus();
+        return;
+      }
       S.owner.profile = { entries };
       saveOwner();
       saved = true;

@@ -1,5 +1,7 @@
 // History router. Screens are functions (root, params) => cleanup.
 
+import { focusHeading } from './ui.js';
+
 const routes = [];
 let cleanup = null;
 let depth = 0; // pages opened inside the app in this tab, so "back" never leaves the site
@@ -18,9 +20,14 @@ export function render() {
   // Each screen gets a fresh #app, so click handlers a screen put on the root never fire on the next screen
   // (before this, a visit to the Me tab made chef taps on the map select only that chef).
   const old = document.getElementById('app');
+  const had = document.activeElement;
+  const inApp = !had || had === document.body || old.contains(had);
   const root = old.cloneNode(false);
   old.replaceWith(root);
   cleanup = screen(root, ...params) || null;
+  // Keyboard and screen reader users start the new screen at its heading, unless the screen took focus itself
+  // or the press came from the presenter panel, which keeps it.
+  if (inApp && !root.contains(document.activeElement)) focusHeading(root);
   // a screen may rewrite the address (the /origin/:id shortcut opens the map), so report where we ended up
   window.dispatchEvent(new CustomEvent('tmc:route', { detail: location.pathname.replace(/\/+$/, '') || '/' }));
 }

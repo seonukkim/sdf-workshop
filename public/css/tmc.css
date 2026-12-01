@@ -16,7 +16,8 @@
   --seg: #F1F2F5;
   --fill: #F5F6F8;
   --off: #E9ECF0;
-  --radio: #C3CAD3;
+  --map: #F2EFE9;
+  --nav-ico: #4A5568;
   --shadow-1: 0 4px 16px rgba(29, 43, 66, .1);
   --shadow-2: 0 2px 8px rgba(0, 0, 0, .12);
   --shadow-pin: 0 2px 6px rgba(29, 43, 66, .22);
@@ -38,7 +39,7 @@ body.framed { --top: 46px; --bottom: 32px; --navh: 104px; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; }
+html, body { margin: 0; height: 100%; overscroll-behavior-y: none; } /* no pull to refresh in the middle of a request */
 body { font-family: var(--font); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; word-break: keep-all; overflow-wrap: break-word; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:disabled { cursor: default; }
@@ -48,6 +49,8 @@ ol, ul { list-style: none; }
 img { display: block; }
 input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; } /* headings and sheets take focus only so screen readers start there */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ------------------------------------------------------------------ stage and phone */
 .stage { min-height: 100%; }
@@ -80,8 +83,8 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .app *::-webkit-scrollbar { display: none; }
 
 /* ------------------------------------------------------------------ map and pins */
-.map { position: absolute; inset: 0; z-index: 0; background: #F2EFE9; }
-.leaflet-container { font-family: var(--font); background: #F2EFE9; }
+.map { position: absolute; inset: 0; z-index: 0; background: var(--map); }
+.leaflet-container { font-family: var(--font); background: var(--map); }
 .leaflet-div-icon, .pin-wrap, .me-wrap { background: none; border: 0; }
 .pin-wrap { position: absolute; width: 0; height: 0; }
 .map-static { overflow: hidden; }
@@ -132,7 +135,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .av-label { margin-top: 10px; font-size: 10px; line-height: 12px; color: var(--ink-3); white-space: nowrap; }
 .av.on .av-label { font-weight: 500; color: var(--ink); }
 .av-row--origin .av-label { font-weight: 500; color: var(--ink); }
-.av-row--origin .av:last-child .av-label, .av-row--video .av:last-child .av-label { font-weight: 400; color: var(--ink-3); }
+.av-row--origin .av:last-child .av-label { font-weight: 400; color: var(--ink-3); }
 
 .locate { position: absolute; right: 16px; bottom: calc(var(--navh) + 16px); width: 40px; height: 40px; border-radius: var(--r-l); background: #fff; box-shadow: var(--shadow-1); display: grid; place-items: center; z-index: 4; }
 .osm { position: absolute; left: 14px; bottom: calc(var(--navh) + 8px); font-size: 9px; line-height: 12px; color: var(--ink-3); z-index: 4; }
@@ -160,7 +163,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .nav-item { width: 48px; display: flex; flex-direction: column; align-items: center; padding-top: 11px; }
 .nav-pill { width: 48px; height: 28px; border-radius: var(--r-m); display: grid; place-items: center; }
 .nav-item.on .nav-pill { background: var(--brand-tint); }
-.nav-ico { width: 22px; height: 22px; background: #4A5568; -webkit-mask: var(--ico) center / 22px 22px no-repeat; mask: var(--ico) center / 22px 22px no-repeat; }
+.nav-ico { width: 22px; height: 22px; background: var(--nav-ico); -webkit-mask: var(--ico) center / 22px 22px no-repeat; mask: var(--ico) center / 22px 22px no-repeat; }
 .nav-item.on .nav-ico { background: var(--brand); }
 .nav-label { margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--ink-5); white-space: nowrap; }
 .nav-item.on .nav-label { color: var(--brand); }
@@ -179,7 +182,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .sec-title { font-size: 16px; line-height: 24px; font-weight: 700; color: var(--ink); }
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .sec-link { flex: none; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--ink-3); }
-.empty { padding: 32px 8px; text-align: center; font-size: 14px; line-height: 22px; color: var(--ink-4); }
+.empty { padding: 32px 8px; text-align: center; font-size: 14px; line-height: 22px; color: var(--ink-3); }
 .empty--left { padding: 4px 0; text-align: left; }
 
 .btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 56px; border-radius: var(--r-l); font-size: 15px; line-height: 24px; font-weight: 500; }
@@ -209,9 +212,10 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .row-name { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-sub { display: flex; margin-top: 2px; font-size: 12px; line-height: 18px; }
-.row-sub-text { flex: none; width: 179px; padding-right: 8px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* 179 px as in Figma; on phones narrower than 393 the line gives way (ellipsis), never the walk time */
+.row-sub-text { flex: 0 1 179px; min-width: 0; padding-right: 8px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-sub-text:only-child { flex: 1; width: auto; padding: 0; }
-.row-walk { color: var(--ink-4); white-space: nowrap; }
+.row-walk { flex: none; color: var(--ink-4); white-space: nowrap; }
 .row-radio { flex: none; margin-right: 10px; }
 .row-check { position: absolute; right: 17px; top: 50%; margin-top: -7px; }
 .row-chev { flex: none; margin-left: auto; }
@@ -267,7 +271,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .35); }
 .scrim--fixed { z-index: 2; }
 .sheet { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 16px max(16px, calc(var(--bottom) - 4px)); border-radius: var(--r-l) var(--r-l) 0 0; background: #fff; z-index: 3; }
-.grabber { width: 40px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--grab); }
+.grabber { display: block; position: relative; width: 40px; height: 4px; margin: 8px auto 0; border-radius: 2px; background: var(--grab); } /* the close button of a dialog sheet */
 .sheet-title { margin-top: 16px; font-size: 20px; line-height: 30px; font-weight: 700; }
 .sheet-sub { margin-top: 2px; font-size: 13px; line-height: 20px; color: var(--ink-3); }
 .sheet-layer { position: absolute; inset: 0; z-index: 50; }
@@ -297,21 +301,19 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .sheet-cta { margin-top: 32px; }
 
 .mode-head { position: absolute; top: 0; left: 0; right: 0; height: calc(var(--top) + 98px); border-radius: 0 0 var(--r-l) var(--r-l); background: #fff; box-shadow: var(--shadow-1); z-index: 5; }
-.head-x { position: absolute; left: 12px; top: calc(var(--top) + 16px); width: 24px; height: 24px; }
 .mode-head .head-title { position: absolute; left: 48px; top: calc(var(--top) + 14px); }
 .head-title { font-size: 18px; line-height: 28px; font-weight: 700; }
 .cond { position: absolute; left: 16px; right: 0; top: calc(var(--top) + 52px); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-right: 16px; }
 .cond::-webkit-scrollbar { display: none; }
 .cond-chip { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-m); background: #fff; font-size: 13px; line-height: 20px; font-weight: 500; white-space: nowrap; }
 
-.sheet--list-fixed { top: calc(var(--top) + 398px); display: flex; flex-direction: column; padding-bottom: 0; box-shadow: var(--shadow-up); }
 .list-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 12px; }
 .list-count { font-size: 13px; line-height: 20px; font-weight: 500; color: var(--brand); }
-.list-count--muted { color: var(--ink-4); }
+.list-count--muted { color: var(--ink-3); }
 .cand-list { flex: 1; overflow-y: auto; margin: 6px -16px 0; padding: 0 16px 150px; }
 .cta-fade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(140px + var(--bottom) - 32px); min-height: 120px; padding: 44px 16px 0; background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 0%, #fff 25%, #fff 100%); }
 
-.mode-head--status .status-title { position: absolute; left: 16px; top: calc(var(--top) + 26px); right: 110px; font-size: 22px; line-height: 32px; font-weight: 700; white-space: nowrap; }
+.mode-head--status .status-title { position: absolute; left: 16px; top: calc(var(--top) + 26px); right: 110px; font-size: 22px; line-height: 32px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .status-sub { position: absolute; left: 16px; top: calc(var(--top) + 62px); font-size: 14px; line-height: 22px; color: var(--ink-3); }
 .status-cancel { position: absolute; right: 16px; top: calc(var(--top) + 32px); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink-3); }
 .sheet--answers { top: calc(var(--top) + 334px); display: flex; flex-direction: column; box-shadow: var(--shadow-up); padding-bottom: 0; }
@@ -361,6 +363,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .page > .sec:first-child { margin-top: 0; }
 .status-chip { flex: none; padding: 2px 10px; border-radius: var(--r-s); background: var(--brand-10); font-size: 13px; line-height: 20px; font-weight: 700; color: var(--brand); }
 .bk-card { position: relative; display: flex; align-items: center; gap: 16px; margin-top: 12px; padding: 16px; border: 1px solid var(--line); border-radius: var(--r-l); }
+.bk-card .ans-sub { color: var(--ink-3); } /* the booking's time and party, on a tab Figma does not draw */
 .empty-state { margin-top: 96px; text-align: center; }
 .empty-state .page-sub { max-width: 280px; margin: 6px auto 0; }
 
@@ -370,7 +373,7 @@ body.framed .home-indicator { display: block; position: absolute; left: 50%; bot
 .me-head .page-sub { margin-top: 0; font-size: 13px; line-height: 20px; }
 .av-row--wrap { position: static; flex-wrap: wrap; gap: 16px 20px; margin-top: 16px; padding: 0 0 4px; overflow: visible; }
 .av-row--wrap.av-row--origin { gap: 16px 28px; }
-.about { margin-top: 36px; font-size: 12px; line-height: 1.6; color: var(--ink-4); }
+.about { margin-top: 36px; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
 .about a { text-decoration: underline; }
 
 .search-head { position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 4px; padding: calc(var(--top) + 12px) 16px 12px 6px; background: #fff; z-index: 2; }
@@ -499,7 +502,9 @@ body.wide .panel { display: block; flex: 0 1 680px; min-width: 420px; max-height
 
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
-  .sheet-layer .sheet, .sheet-layer .scrim, .toast { transition: none; }
+  /* sheets and the toast appear in place; their fades stay */
+  .sheet-layer .sheet { transition: none; }
+  .toast { transform: none; transition: opacity .2s ease; }
 }
 
 /* spacing for option rows under a section title, icon thumbs keep their own size */
@@ -507,16 +512,64 @@ body.wide .panel { display: block; flex: 0 1 680px; min-width: 420px; max-height
 .thumb-icon img { width: auto; height: auto; }
 
 /* tap areas of at least 44 px where the drawn icon or text is smaller; nothing moves on screen */
-.head-x::before, .dm-back::before, .collapse::before { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; }
+.dm-back::before, .collapse::before, .locate::before, .back40::before, .head-back::before { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; }
 .pill-cancel::before { content: ''; position: absolute; inset: -6px 0; }
 .rec-watch, .sec-link { padding: 12px 0; margin: -12px 0; }
 .text-btn--sm { padding: 12px 0; margin: -10px 0; }
+.seg-item, .text-btn, .lineage-chip, .head-back, .stepper button, .req-btns button, .opt, .cond-chip, .chip-btn { position: relative; }
+.seg-item::before { content: ''; position: absolute; inset: -8px 0; }
+.text-btn::before { content: ''; position: absolute; inset: -4px 0; }
+.stepper button::before { content: ''; position: absolute; inset: -3px 0; }
+.opt::before, .req-btns button::before { content: ''; position: absolute; inset: -2px 0; }
+.opt--sm::before, .opts--sm .opt::before { inset: -4px 0; }
+.cond-chip::before, .chip-btn::before { content: ''; position: absolute; inset: -5px 0; }
+.lineage-chip::before { content: ''; position: absolute; inset: -9px 0; }
+.status-cancel::before { content: ''; position: absolute; inset: -12px -8px; }
+.grabber::before { content: ''; position: absolute; inset: -10px -12px; }
+/* a sideways strip cuts off whatever sticks out of it, so the strips get room for those areas (net zero) */
+.opts:not(.opts--wrap) { padding-block: 2px; margin-bottom: -2px; }
+.sec > .opts:not(.opts--wrap) { margin-top: 10px; }
+.field-label + .opts:not(.opts--wrap) { margin-top: 6px; }
+
+/* pressed and hovered: nothing changes at rest. A press dims a control or fills a row; a mouse over an
+   option or card darkens its border. */
+:is(.btn, .btn-line, .fab, .opt, .cond-chip, .chip-btn, .brand-card, .seg-item, .round46, .locate, .expand, .collapse, .text-btn, .sec-link, .rec-watch, .lineage-chip, .req-btns button, .pill-cancel, .status-cancel, .nav-item, .av, .play, .back40, .head-back, .dm-back, .step):active:not(:disabled, [aria-disabled="true"]) { opacity: .72; }
+:is(.row, .lrow, .place-card, .bk-card, .ans):active:not([aria-disabled="true"]) { background: var(--fill); }
+@media (hover: hover) {
+  :is(.opt, .cond-chip, .brand-card, .btn-line):not(.on, :disabled):hover { border-color: var(--ink-4); }
+}
+
+/* keyboard focus: inside the strips and lists the ring is drawn inside the control, where it is not cut off,
+   and lists keep focused rows clear of the button bars over them */
+:is(.opts, .cond, .brand-row, .av-row, .answers, .add-list, .cand-list) :focus-visible { outline-offset: -4px; }
+.search--field:focus-within { box-shadow: inset 0 0 0 1px var(--brand); background: #fff; } /* like .fld input:focus */
+.cand-list { scroll-padding-bottom: 92px; }
+.answers, .scr-place, .page--with-cta { scroll-padding-bottom: calc(var(--bottom) + 104px); }
+.brand-row, .cond, .opts, .av-row { overscroll-behavior-x: contain; } /* a swipe past the end is not "back" */
+
+/* iOS zooms the page into a focused field under 16 px; both fields are on screens Figma does not draw */
+@supports (-webkit-touch-callout: none) {
+  .search--field input, .fld input { font-size: 16px; }
+}
+
+/* landscape phones: the app keeps clear of the notch on the sides */
+body:not(.framed) .app { left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); }
+body:not(.framed) .back40 { left: calc(16px + env(safe-area-inset-left, 0px)); }
+body:not(.framed) .bottom-bar { left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); }
+body:not(.framed) .btn-pair--bottom { left: calc(16px + env(safe-area-inset-left, 0px)); right: calc(16px + env(safe-area-inset-right, 0px)); }
+
+/* Windows high contrast: the nav icons are masks over a background colour, which the system would remove */
+@media (forced-colors: active) {
+  .nav-ico { background: CanvasText; }
+  .nav-item.on .nav-ico { background: Highlight; }
+}
 
 /* ------------------------------------------------------------------ map screen: brands above, table request below (team, 2026-12-01) */
-/* the request half starts just past the middle; the map keeps the brands, their pins and the lines between them */
+/* the request half starts just past the middle; the map keeps the brands and their pins */
 .sheet--ask { top: 55%; bottom: var(--navh); display: flex; flex-direction: column; padding-bottom: 0; box-shadow: var(--shadow-up); z-index: 4; }
 .sheet--ask .list-head { margin-top: 10px; }
-.cond--sheet { position: static; margin: 10px -16px 0; padding: 0 16px; }
+/* 10 px above the chips as drawn; the 5 px of padding above and below hold the chips' 44 px tap areas */
+.cond--sheet { position: static; margin: 5px -16px -5px; padding: 5px 16px; }
 .sheet--ask .cand-list { margin-top: 4px; padding-bottom: 92px; }
 .sheet--ask .cta-fade { height: auto; min-height: 0; padding: 24px 16px 12px; }
 .scr-explore[data-view="list"] .sheet--ask { display: none; }

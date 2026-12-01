@@ -25,7 +25,8 @@ The unit of trust is the brand: a chef (백종원, 성시경) or a kitchen (Rest
 | `--fill` | #F5F6F8 | inputs, secondary button |
 | `--seg` | #F1F2F5 | segmented control track, brands not followed yet |
 | `--off` | #E9ECF0 | disabled button |
-| map | #F2EFE9 | map background before tiles load |
+| `--map` | #F2EFE9 | map background before tiles load |
+| `--nav-ico` | #4A5568 | bottom nav icons that are not selected |
 
 One accent only. Text inside the app is navy, never pure black; the presenter panel copies the Figma persona board, which uses black.
 
@@ -60,7 +61,8 @@ Noto Sans KR 400, 500 and 700 from Google Fonts, then system-ui, Apple SD Gothic
 - **Chips** (`.lineage-chip`, `.status-chip`, `.time-chip`): 4 px corners.
 - **Pins**: 26 px label with a 1.5 px brand border and 4 px corners, pointer below; the brand marks lead the label. A picked place turns orange.
 - **Circles**: avatars (44 and 40 px), play button, location dot, radio buttons. Nothing else is round.
-- **Bottom sheet**: 8 px top corners, 40 × 4 grabber, black scrim at 35%.
+- **Bottom sheet**: 8 px top corners, 40 × 4 grabber, black scrim at 35%. A sheet opened over a screen (`openSheet`) is a dialog: its title names it, it takes focus when it opens, the grabber, the scrim and Escape close it, the screen behind it is inert, and focus goes back to the control that opened it.
+- **States**: at rest nothing differs from Figma. A pressed control dims to 72%, a pressed row or card fills with `--fill`; with a mouse, options, chips, brand cards and outline buttons darken their border to `--ink-4`. Keyboard focus is a 2 px `--brand` ring, drawn inside the control within sideways strips and lists so it is not cut off. Text fields on screens Figma does not draw show focus like `.fld input`: a `--brand` edge on white.
 - **Toast**: navy at 94%, 6 px corners, white 14 / 20.
 - **Source line**: "출처" in 500, then plain text, 12 px `--src`, directly under the claim it backs (career lines).
 - **Table request half** `.sheet--ask`: the bottom sheet from 55% of the screen height down to the nav. Title "한 번에 자리 묻기", the condition chips, the places with their marks and a radio, and the primary button over a white fade.
@@ -89,7 +91,9 @@ Do
 - Show who vouches for a place on the place itself: the brand's mark on its pin and its row.
 - Give a new brand its own pictogram before it goes on the map; an initial is only the fallback.
 - Recommend only from what the diner follows (chefs, kitchens), never from payment.
-- Keep tap areas at least 44 px, even when the icon or text is smaller.
+- Keep tap areas at least 44 px, even when the icon or text is smaller: an invisible `::before` around the control, and in a sideways strip padding that the strip's margins take back, so nothing moves.
+- Redraw part of a screen with `keepFocus(root, paint)` so a tap or a key press never drops focus to the page; give a new screen an `h1` (`.sr-only` when Figma shows none), which takes focus when the screen opens.
+- Name icon buttons (`aria-label`) and say what is picked with `aria-pressed`; put `aria-live` only on the one line that reports a change (the picked count, the reply status), never on a whole screen.
 - Keep KO and EN strings together in `public/js/i18n.js`.
 
 Don't
@@ -103,7 +107,9 @@ Don't
 
 ## 8. Responsive Behavior
 
-Phones get the app full screen, with safe areas from `env()`. From 600 px the phone is drawn in a 393 × 852 frame with the Figma status bar, scaled to the window. From 1100 px the presenter panel sits next to the phone.
+Phones get the app full screen, with safe areas from `env()` on all four sides. From 600 px the phone is drawn in a 393 × 852 frame with the Figma status bar, scaled to the window. From 1100 px the presenter panel sits next to the phone.
+
+Below 393 px a row's second line gives way (ellipsis) before the walk time does. Pulling down never reloads the page (`overscroll-behavior-y: none`), and a swipe past the end of a sideways strip is not taken as "back". With a mouse, the wheel moves the sideways strips (brand cards, conditions, options), whose scrollbars are hidden. iOS gets 16 px text in the two text fields so it does not zoom in. With reduced motion, sheets and the toast appear in place and only fade, and the map does not animate.
 
 ## 9. Agent Prompt Guide
 
@@ -111,5 +117,8 @@ Phones get the app full screen, with safe areas from `env()`. From 600 px the ph
 
 ## Known gaps
 
-- `--ink-4` and `--src` are about 3:1 against white, below the 4.5:1 that WCAG asks of small text. They come from the board and carry walk times and sources, so changing them is a team decision.
+- `--ink-4` and `--src` are about 3:1 against white, below the 4.5:1 that WCAG asks of small text. They come from the board and carry walk times and sources, so changing them is a team decision. On screens Figma does not draw (empty states, the Me tab note, the Home booking card, the career count) text uses `--ink-3` instead.
+- Brand orange text is 4.38:1 on `--brand-tint` (picked options, the DM note) and 4.14:1 on `--brand-10` (lineage and status chips), just under 4.5:1. The inactive segment label is 2.65:1. All come from the board.
+- On short phones (about 670 px of screen or less) the table request half shows one row above its button; the list scrolls. Giving the half more room would cover pins on the map, so what gives way is a team decision.
+- Thumbnails of 48 to 112 px load the 480 px photos; a 160 px set would load faster on phones.
 - The pictograms were drawn for the prototype, not with the brands; a real service would agree each one with its brand.

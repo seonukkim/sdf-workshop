@@ -6,7 +6,7 @@
 // asking them for a table show together (team, 2026-12-01).
 
 import { S, t, L, chef, origin, followedChefs, followedOrigins, placesForChef, placesForOrigin, img, saveFollows, visiblePlaces, brandOf, brandsOf } from '../store.js';
-import { esc, ui, toast, $, eul } from '../util.js';
+import { esc, ui, toast, $, eul, keepFocus } from '../util.js';
 import { mountMap } from '../map.js';
 import { face } from '../glyphs.js';
 import { navBar, bindLinks, videoSub, walkText, placeRow, lineageRow, openSheet, insetTop, setChrome } from '../ui.js';
@@ -34,6 +34,7 @@ export function explore(root) {
   const ex = S.explore;
   const b = S.book;
   root.innerHTML = `<div class="scr scr-explore">
+    <h1 class="sr-only">${esc(t('navExplore'))}</h1>
     <div class="map" id="map"></div>
     <div class="list-view" id="list" hidden></div>
     <div class="topbar">
@@ -47,7 +48,7 @@ export function explore(root) {
     <div id="card-slot"></div>
     <section class="sheet sheet--ask" aria-labelledby="ask-title">
       <div class="grabber"></div>
-      <div class="list-head"><h2 class="sec-title" id="ask-title">${esc(t('askTitle'))}</h2><span class="list-count" id="count"></span></div>
+      <div class="list-head"><h2 class="sec-title" id="ask-title">${esc(t('askTitle'))}</h2><span class="list-count" id="count" aria-live="polite"></span></div>
       <div class="cond cond--sheet" id="cond"></div>
       <div class="cand-list" id="cands"></div>
       <div class="cta-fade"><button type="button" class="btn btn-1" id="ask"></button></div>
@@ -91,9 +92,9 @@ export function explore(root) {
     const items = isVideo
       ? followedChefs().map((c) => brandCard('chef', c, ex.chefs.has(c.id))).join('') + addCard('chef')
       : followedOrigins().map((o) => brandCard('origin', o, ex.origins.has(o.id))).join('') + addCard('origin');
-    return `<div class="seg" role="tablist">
-        <button type="button" role="tab" class="seg-item${isVideo ? ' on' : ''}" aria-selected="${isVideo}" data-mode="video">${esc(t('modeVideo'))}</button>
-        <button type="button" role="tab" class="seg-item${!isVideo ? ' on' : ''}" aria-selected="${!isVideo}" data-mode="origin">${esc(t('modeOrigin'))}</button>
+    return `<div class="seg">
+        <button type="button" class="seg-item${isVideo ? ' on' : ''}" aria-pressed="${isVideo}" data-mode="video">${esc(t('modeVideo'))}</button>
+        <button type="button" class="seg-item${!isVideo ? ' on' : ''}" aria-pressed="${!isVideo}" data-mode="origin">${esc(t('modeOrigin'))}</button>
       </div>
       <button type="button" class="collapse" id="collapse" aria-label="${esc(t('collapse'))}">${ui('collapse-up', 32)}</button>
       <div class="brand-row">${items}</div>`;
@@ -140,7 +141,8 @@ export function explore(root) {
   }
 
   let rowMode = null;
-  function refresh() {
+  const refresh = () => keepFocus(root, draw);
+  function draw() {
     const cands = candidates();
     if (ex.focus && !cands.some((p) => p.id === ex.focus)) ex.focus = null;
     scr.dataset.view = ex.view;
@@ -205,8 +207,9 @@ export function explore(root) {
     if (r) return togglePick(r.dataset.row);
     if (e.target.closest('[data-edit]')) { editConditions(refresh); return; }
     if (e.target.closest('#ask')) { if (b.picks.length) { startRun(); go('/book/wait'); } return; }
-    if (e.target.closest('#collapse')) { ex.collapsed = true; refresh(); return; }
-    if (e.target.closest('#expand')) { ex.collapsed = false; refresh(); return; }
+    // collapse and expand hand the keyboard to each other
+    if (e.target.closest('#collapse')) { ex.collapsed = true; refresh(); $('#expand', root).focus({ preventScroll: true }); return; }
+    if (e.target.closest('#expand')) { ex.collapsed = false; refresh(); $('#collapse', root)?.focus({ preventScroll: true }); return; }
     if (e.target.closest('#view-switch')) { ex.view = ex.view === 'map' ? 'list' : 'map'; refresh(); return; }
     if (e.target.closest('#locate')) map.recenter();
   });
@@ -245,7 +248,10 @@ export function openAddSheet(kind, after) {
     const x = pool.find((y) => y.id === id);
     const name = L(x.name);
     toast(S.lang === 'ko' ? t('addedToast', { name, eul: eul(name) }) : t('addedToast', { name }));
-    s.el.querySelector('#add-list').innerHTML = rows();
-    after?.();
+    // the pressed button turns into a disabled "추가됨", so the keyboard moves on to the next one
+    keepFocus(document.getElementById('app'), () => {
+      s.el.querySelector('#add-list').innerHTML = rows();
+      after?.();
+    }, () => s.el.querySelector('.chip-btn:not(:disabled)') || s.el);
   });
 }

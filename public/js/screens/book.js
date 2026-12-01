@@ -4,7 +4,7 @@
 // in the browser. No restaurant is contacted.
 
 import { S, t, L, place, img, saveBooking, emit, onChange, visiblePlaces } from '../store.js';
-import { esc, ui, toast, $, ro, seoulNow } from '../util.js';
+import { esc, ui, toast, $, ro, seoulNow, keepFocus } from '../util.js';
 import { mountMap } from '../map.js';
 import { bindLinks, videoSub, openSheet, confirmSheet, insetTop, setChrome } from '../ui.js';
 import { go } from '../router.js';
@@ -37,20 +37,23 @@ export function editConditions(after) {
   const s = openSheet(`
     <h2 class="sheet-title">${esc(t('bookTitle'))}</h2>
     <p class="sheet-sub">${esc(t('bookSub'))}</p>
-    <p class="field-label">${esc(t('party'))}</p>
-    <div class="stepper">
-      <button type="button" data-step="-1" aria-label="-">−</button>
-      <b class="party-n"></b>
-      <button type="button" data-step="1" aria-label="+">+</button>
+    <p class="field-label" id="f-party">${esc(t('party'))}</p>
+    <div class="stepper" role="group" aria-labelledby="f-party">
+      <button type="button" data-step="-1" aria-label="${esc(t('partyLess'))}">−</button>
+      <b class="party-n" aria-live="polite"></b>
+      <button type="button" data-step="1" aria-label="${esc(t('partyMore'))}">+</button>
     </div>
-    <p class="field-label">${esc(t('when'))}</p>
-    <div class="opts when-opts"></div>
-    <p class="field-label">${esc(t('range'))}</p>
-    <div class="opts range-opts"></div>
+    <p class="field-label" id="f-when">${esc(t('when'))}</p>
+    <div class="opts when-opts" role="group" aria-labelledby="f-when"></div>
+    <p class="field-label" id="f-range">${esc(t('range'))}</p>
+    <div class="opts range-opts" role="group" aria-labelledby="f-range"></div>
     <button type="button" class="btn btn-1 sheet-cta" data-ok>${esc(t('seeNearby'))}</button>`, { onClose: () => after?.() });
   const el = s.el;
-  function paint() {
+  const paint = () => keepFocus(el, paintNow);
+  function paintNow() {
     $('.party-n', el).textContent = t('partyN', { n: b.party });
+    $('[data-step="-1"]', el).setAttribute('aria-disabled', String(b.party <= 1));
+    $('[data-step="1"]', el).setAttribute('aria-disabled', String(b.party >= 10));
     const timePicked = WHEN_TIMES.includes(b.when);
     $('.when-opts', el).innerHTML = WHEN_FIXED.map((w) => opt(whenLabel(w), b.when === w, `data-when="${w}"`)).join('')
       + opt(timePicked ? whenLabel(b.when) : t('w_pick'), timePicked, 'data-pick-time');
@@ -133,7 +136,7 @@ export function bookWait(root) {
   root.innerHTML = `<div class="scr scr-book4">
     <div class="map" id="map"></div>
     <header class="mode-head mode-head--status">
-      <h1 class="status-title" id="st-title"></h1>
+      <h1 class="status-title" id="st-title" aria-live="polite"></h1>
       <p class="status-sub">${esc(t('summary', { party: partyText(S.book.party), when: whenShort(S.book.when) }))}</p>
       <button type="button" class="status-cancel" id="cancel">${esc(t('cancelRequest'))}</button>
     </header>
@@ -162,13 +165,15 @@ export function bookWait(root) {
     const radio = r.state === 'yes'
       ? `<span class="ans-radio">${ui(on ? 'radio-on-24' : 'radio-off-24', 24)}${on ? ui('check-white-14b', 14, 14, 'ans-check') : ''}</span>` : '';
     const src = img(p);
-    return `<button type="button" class="ans ans--${r.state}${on ? ' on' : ''}" data-ans="${r.id}" ${r.state === 'yes' ? '' : 'aria-disabled="true"'}>
+    return `<button type="button" class="ans ans--${r.state}${on ? ' on' : ''}" data-ans="${r.id}" ${r.state === 'yes' ? `aria-pressed="${on}"` : 'aria-disabled="true"'}>
       ${src ? `<span class="ans-thumb"><img src="${src}" alt=""></span>` : `<span class="ans-thumb thumb-none">${face(p.icon, esc(L(p.name).slice(0, 1)))}</span>`}
       <span class="ans-text"><span class="ans-name">${esc(L(p.name))}</span><span class="ans-sub">${esc(videoSub(p))}</span>${status}</span>
       ${radio}
     </button>`;
   }
-  function paint() {
+  // a reply redraws the cards; the keyboard stays on the card it was on
+  const paint = () => keepFocus(root, paintNow);
+  function paintNow() {
     const done = runDone(run);
     const yes = run.rows.filter((r) => r.state === 'yes').length;
     let title = t('checking');

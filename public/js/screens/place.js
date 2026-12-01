@@ -38,7 +38,7 @@ export function placePage(root, id) {
 
   root.innerHTML = `<div class="scr scr-place">
     <div class="hero">
-      ${src ? `<img class="hero-img" src="${src}" alt="">` : `<div class="hero-img thumb-none">${face(p.icon, esc(L(p.name).slice(0, 1)))}</div>`}
+      ${src ? `<img class="hero-img" src="${src}" alt="" fetchpriority="high">` :`<div class="hero-img thumb-none">${face(p.icon, esc(L(p.name).slice(0, 1)))}</div>`}
       <div class="hero-scrim"></div>
       ${p.videos ? `<button type="button" class="play" data-watch="${esc(firstT)}" aria-label="${esc(t('watch'))}">${ui('play-bg-56', 56)}${ui('icon-play', 18, 18, 'play-i')}</button>
       <span class="time-chip">${esc(t('fromTime', { t: firstT }))}</span>` : ''}

@@ -1,7 +1,7 @@
 // Shared pieces built from the Figma components (nav bar, rows, chef card, sheets).
 
 import { S, t, L, chef, origin, chefOf, img } from './store.js';
-import { esc, ui, comma, $ } from './util.js';
+import { esc, ui, comma, $, focusKey } from './util.js';
 import { go } from './router.js';
 import { glyph, face } from './glyphs.js';
 
@@ -25,7 +25,11 @@ export function navBar(active) {
 }
 
 // Links inside screens: <a data-go="/path">; plain clicks stay in the app.
+// Once per root: a screen that redraws itself (Me, Bookings) calls this again on the same root.
+const linked = new WeakSet();
 export function bindLinks(root) {
+  if (linked.has(root)) return;
+  linked.add(root);
   root.addEventListener('click', (e) => {
     const a = e.target.closest('[data-go]');
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
@@ -140,21 +144,59 @@ export function placeRow(p, { sub, right = '', radio = null, href = true, divide
   </${close}>`;
 }
 
+// The screen's heading takes focus (not shown) when what had it is gone, so screen readers start from the top.
+export function focusHeading(root) {
+  const h1 = root?.querySelector('h1');
+  if (!h1 || h1.closest('[inert]')) return false;
+  h1.tabIndex = -1;
+  h1.focus({ preventScroll: true });
+  return true;
+}
+
 // ---------------------------------------------------------------- bottom sheet over a scrim
+// Only the top open sheet can be used; the screen and any sheet under it are inert until it closes.
+// A screen that redraws itself under an open sheet calls this again.
+export function syncInert(app = document.getElementById('app')) {
+  if (!app) return;
+  const top = [...app.children].filter((c) => c.classList.contains('sheet-layer') && !c.dataset.closing).at(-1);
+  for (const c of app.children) c.inert = !!top && c !== top;
+}
+
+let sheetSeq = 0;
+// A sheet is a dialog: named by its title, focused when it opens, closed by the grabber, the scrim or Escape,
+// and on close the keyboard goes back to the control that opened it.
 export function openSheet(html, { onClose, cls = '' } = {}) {
   const app = document.getElementById('app');
+  const opener = focusKey(document.activeElement);
   const wrap = document.createElement('div');
   wrap.className = 'sheet-layer';
-  wrap.innerHTML = `<div class="scrim" data-close></div><section class="sheet ${cls}" role="dialog" aria-modal="true"><div class="grabber"></div>${html}</section>`;
+  wrap.innerHTML = `<div class="scrim" data-close></div><section class="sheet ${cls}" role="dialog" aria-modal="true" tabindex="-1"><button type="button" class="grabber" data-close aria-label="${esc(t('close'))}"></button>${html}</section>`;
+  const sheet = $('.sheet', wrap);
+  const title = $('.sheet-title', sheet);
+  if (title) { title.id ||= `sheet-title-${++sheetSeq}`; sheet.setAttribute('aria-labelledby', title.id); }
   app.appendChild(wrap);
+  syncInert(app);
+  sheet.focus({ preventScroll: true });
   requestAnimationFrame(() => wrap.classList.add('in'));
-  const close = (why) => {
+  const onKey = (e) => { if (e.key === 'Escape' && !wrap.inert && !wrap.dataset.closing) { e.preventDefault(); close('esc'); } };
+  document.addEventListener('keydown', onKey);
+  function close(why) {
+    if (wrap.dataset.closing) return;
+    wrap.dataset.closing = '1';
+    document.removeEventListener('keydown', onKey);
     wrap.classList.remove('in');
     setTimeout(() => wrap.remove(), 180);
+    const live = document.getElementById('app');
+    syncInert(live);
     onClose?.(why);
-  };
+    if (live && (!live.contains(document.activeElement) || wrap.contains(document.activeElement))) {
+      const back = opener && [...live.querySelectorAll(opener)].find((el) => !wrap.contains(el) && !el.closest('[inert]'));
+      if (back) back.focus({ preventScroll: true });
+      else focusHeading(live);
+    }
+  }
   wrap.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) close('scrim'); });
-  return { el: $('.sheet', wrap), close };
+  return { el: sheet, close };
 }
 
 export function confirmSheet({ title, body = '', ok, cancel, onOk }) {
@@ -171,5 +213,5 @@ export function avatar40({ letter, face: inner = null, on = false, label, attrs 
   if (add) {
     return `<button type="button" class="av" ${attrs}><span class="av-c av-add">${ui('avatar-add-40', 56, 56, 'av-bg')}${ui('icon-person', 24, 24, 'av-person')}<span class="av-plus">${ui('plus-badge-18', 18, 18)}${ui('icon-plus-10', 10, 10, 'av-plus-i')}</span></span><span class="av-label">${esc(label)}</span></button>`;
   }
-  return `<button type="button" class="av${on ? ' on' : ''}" aria-pressed="${on}" ${attrs}><span class="av-c">${on ? ui('ring-46', 46, 46, 'av-ring') : ''}${ui(on ? 'avatar-on-40' : 'avatar-off-40', 56, 56, 'av-bg')}<span class="av-letter">${inner ?? esc(letter)}</span></span><span class="av-label">${esc(label)}</span></button>`;
+  return `<button type="button" class="av${on ? ' on' : ''}" ${attrs}><span class="av-c">${on ? ui('ring-46', 46, 46, 'av-ring') : ''}${ui(on ? 'avatar-on-40' : 'avatar-off-40', 56, 56, 'av-bg')}<span class="av-letter">${inner ?? esc(letter)}</span></span><span class="av-label">${esc(label)}</span></button>`;
 }

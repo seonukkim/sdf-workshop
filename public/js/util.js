@@ -8,6 +8,26 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const ui = (name, w, h = w, cls = '') =>
   `<img class="ico ${cls}" src="/img/ui/${name}.svg" width="${w}" height="${h}" alt="" aria-hidden="true">`;
 
+// A control is found again after a redraw by its id, or else by all its data-* attributes together.
+export function focusKey(el) {
+  if (!el || el === document.body) return '';
+  if (el.id) return `#${CSS.escape(el.id)}`;
+  const data = [...el.attributes].filter((a) => a.name.startsWith('data-'));
+  return data.length ? data.map((a) => `[${a.name}="${CSS.escape(a.value)}"]`).join('') : '';
+}
+
+// Redraws part of a screen and puts the keyboard back on the control that had it, so a tap or a key press
+// never drops focus to the page. If that control is gone, hidden or disabled, focus goes to `fallback`.
+export function keepFocus(root, paint, fallback = null) {
+  const had = document.activeElement;
+  const key = root.contains(had) ? focusKey(had) : '';
+  paint();
+  if (!key || root.contains(document.activeElement)) return;
+  const el = root.querySelector(key);
+  const next = el && !el.disabled && el.getClientRects().length ? el : (typeof fallback === 'function' ? fallback() : fallback);
+  next?.focus({ preventScroll: true });
+}
+
 let toastTimer;
 export function toast(msg) {
   const el = document.getElementById('toast');

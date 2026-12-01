@@ -96,13 +96,13 @@ function paint() {
       <span class="panel-brand">${ui('tmc-icon-28', 28)}<b>TrustMyChef</b></span>
       <div class="panel-tools">
         <button type="button" class="opt opt--sm" id="p-reset">${esc(t('pReset'))}</button>
-        <button type="button" class="opt opt--sm${S.lang === 'ko' ? ' on' : ''}" data-lang="ko">한국어</button>
-        <button type="button" class="opt opt--sm${S.lang === 'en' ? ' on' : ''}" data-lang="en">English</button>
+        <button type="button" class="opt opt--sm${S.lang === 'ko' ? ' on' : ''}" aria-pressed="${S.lang === 'ko'}" lang="ko" data-lang="ko">한국어</button>
+        <button type="button" class="opt opt--sm${S.lang === 'en' ? ' on' : ''}" aria-pressed="${S.lang === 'en'}" lang="en" data-lang="en">English</button>
       </div>
     </div>
-    <div class="seg seg--panel" role="tablist">
-      <button type="button" role="tab" class="seg-item${who === 'seonhyeok' ? ' on' : ''}" data-who="seonhyeok">${esc(t('pGuest'))} ${esc(L(PERSONAS.seonhyeok.name))}</button>
-      <button type="button" role="tab" class="seg-item${who === 'song' ? ' on' : ''}" data-who="song">${esc(t('pOwner'))} ${esc(L(PERSONAS.song.name))}</button>
+    <div class="seg seg--panel">
+      <button type="button" class="seg-item${who === 'seonhyeok' ? ' on' : ''}" aria-pressed="${who === 'seonhyeok'}" data-who="seonhyeok">${esc(t('pGuest'))} ${esc(L(PERSONAS.seonhyeok.name))}</button>
+      <button type="button" class="seg-item${who === 'song' ? ' on' : ''}" aria-pressed="${who === 'song'}" data-who="song">${esc(t('pOwner'))} ${esc(L(PERSONAS.song.name))}</button>
     </div>
     <article class="persona">${personaHtml(p)}</article>
     <footer class="panel-foot">
@@ -110,12 +110,27 @@ function paint() {
       <div class="panel-foot-t"><b>${esc(t('pPhone'))}</b><span>${esc(location.host)}</span></div>
     </footer>
   </div>`;
-  const qr = $('#qr', el);
-  if (window.QRCode && qr) {
+  loadQr().then((QR) => {
+    const qr = $('#qr', el);
     // eslint-disable-next-line no-new
-    new window.QRCode(qr, { text: location.origin + '/', width: 88, height: 88, colorDark: '#1D2B42', colorLight: '#FFFFFF', correctLevel: window.QRCode.CorrectLevel.M });
-  }
+    if (QR && qr && !qr.firstChild) new QR(qr, { text: location.origin + '/', width: 88, height: 88, colorDark: '#1D2B42', colorLight: '#FFFFFF', correctLevel: QR.CorrectLevel.M });
+  }).catch(() => { /* no QR code offline; the address is printed next to it */ });
   paintActive();
+}
+
+// The QR code library is loaded only here, next to the phone on wide screens, so phones never download it.
+const QR_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+const QR_SRI = 'sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==';
+let qrLib = null;
+function loadQr() {
+  if (window.QRCode) return Promise.resolve(window.QRCode);
+  qrLib ??= new Promise((res, rej) => {
+    const s = Object.assign(document.createElement('script'), { src: QR_SRC, integrity: QR_SRI, crossOrigin: 'anonymous', referrerPolicy: 'no-referrer' });
+    s.onload = () => res(window.QRCode);
+    s.onerror = () => { qrLib = null; rej(new Error('qrcode')); };
+    document.head.append(s);
+  });
+  return qrLib;
 }
 
 function paintActive() {
