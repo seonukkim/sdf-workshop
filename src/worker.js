@@ -1,6 +1,6 @@
 // TrustMyChef workshop prototype (sdf.seonukkim.com)
 // Static files are served by Workers Static Assets; only /api/* reaches this script.
-//   POST   /api/responses   save one anonymous survey response (upsert by id)
+//   POST   /api/responses   save one anonymous survey response (upsert by id); 410 unless SURVEY_OPEN is "1"
 //   GET    /api/responses   list all responses        (Authorization: Bearer RESULTS_KEY)
 //   DELETE /api/responses   delete all responses      (same key + {"confirm":"DELETE"})
 //   DELETE /api/responses?id=…  delete one response (e.g. a test run), same key
@@ -24,7 +24,12 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/api/responses') {
       try {
-        if (request.method === 'POST') return await save(request, env, url);
+        if (request.method === 'POST') {
+          // The survey ended with the workshop and no page sends answers any more, so writes stay
+          // closed; a new round sets "vars": { "SURVEY_OPEN": "1" } in wrangler.jsonc.
+          if (env.SURVEY_OPEN !== '1') return json({ error: 'survey_closed' }, 410);
+          return await save(request, env, url);
+        }
         if (request.method === 'GET') return await list(request, env);
         if (request.method === 'DELETE') return await wipe(request, env, url);
         return json({ error: 'method_not_allowed' }, 405, { allow: 'GET, POST, DELETE' });
@@ -110,7 +115,8 @@ function clean(b) {
 // ------------------------------------------------------------------ handlers
 async function save(request, env, url) {
   const origin = request.headers.get('origin');
-  if (origin && new URL(origin).host !== url.host) return json({ error: 'forbidden' }, 403);
+  if (origin && origin !== url.origin) return json({ error: 'forbidden' }, 403); // also turns away Origin: null
+  if (Number(request.headers.get('content-length')) > MAX_BODY) return json({ error: 'too_large' }, 413);
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ error: 'too_large' }, 413);
   let body;

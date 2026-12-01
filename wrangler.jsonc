@@ -21,4 +21,5 @@
   "routes": [{ "pattern": "sdf.seonukkim.com", "custom_domain": true }],
   "observability": { "enabled": true }
   // RESULTS_KEY (the password for /results/) is a secret: npx wrangler secret put RESULTS_KEY
+  // The survey is closed: POST /api/responses answers 410. For a new round add "vars": { "SURVEY_OPEN": "1" }.
 }

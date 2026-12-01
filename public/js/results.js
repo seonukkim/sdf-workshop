@@ -646,10 +646,10 @@ function listSection(rows) {
     const on = SELECTED.has(r.id);
     return `<tr class="${on ? 'sel' : ''}">
     <td class="chk"><input type="checkbox" data-sel="${esc(r.id)}" ${on ? 'checked' : ''} aria-label="${esc(t('selOne', { time: kst(r.createdAt) }))}"></td>
-    <td class="num">${kst(r.createdAt)}</td><td>${esc(r.group === 'teaching' ? t('teaching') : r.group || '–')}</td>
-    <td>${esc(r.profile?.gender ? t(r.profile.gender) : '–')}</td><td class="num">${r.profile?.age ?? '–'}</td>
-    <td>${subTxt(r.flow?.subPost)}</td>
-    <td class="num">${ITEMS.map((k) => `${r.ratings?.[k]?.x ?? '–'}/${r.ratings?.[k]?.y ?? '–'}`).join(' · ')}</td></tr>`;
+    <td class="num">${esc(kst(r.createdAt))}</td><td>${esc(r.group === 'teaching' ? t('teaching') : r.group || '–')}</td>
+    <td>${esc(r.profile?.gender ? t(r.profile.gender) : '–')}</td><td class="num">${esc(r.profile?.age ?? '–')}</td>
+    <td>${esc(subTxt(r.flow?.subPost))}</td>
+    <td class="num">${esc(ITEMS.map((k) => `${r.ratings?.[k]?.x ?? '–'}/${r.ratings?.[k]?.y ?? '–'}`).join(' · '))}</td></tr>`;
   }).join('');
   $('#list').innerHTML = rows.length
     ? `<div class="list-tools"><span class="sel-count" id="selCount"></span><button class="btn btn-sm rs-wipe" id="delSel" disabled>${TRASH}<span></span></button></div>
@@ -786,11 +786,9 @@ $('#gate-form').addEventListener('submit', (e) => {
   KEY = $('#key').value.trim();
   load();
 });
-$('#lock').addEventListener('click', () => {
-  KEY = null; ROWS = []; SIG = '';
-  $('#key').value = '';
-  showGate();
-});
+// Hiding the dashboard would leave every answer in the page for anyone at this screen to bring back,
+// so Lock reloads the page; the key lives only in memory and goes with it.
+$('#lock').addEventListener('click', () => location.replace(location.pathname + location.search));
 $('#filters').addEventListener('change', (e) => {
   const s = e.target.closest('[data-f]');
   if (!s) return;

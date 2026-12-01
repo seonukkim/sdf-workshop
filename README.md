@@ -56,13 +56,13 @@ public/
   img/ui/             icons exported from Figma
   img/p/, img/store/, img/persona/
   results/            workshop results dashboard (needs the results key)
-src/worker.js         /api/responses for the workshop survey data (D1)
+src/worker.js         /api/responses: the workshop answers (D1), read and deleted with the results key
 migrations/           D1 schema
 ```
 
 ## Workshop version
 
-The co-design workshop prototype (Instant Booking, quick survey on phones, big screen mode) is tagged `workshop-v1`. Its answers stay in D1 and can still be read at `/results/` with the results key. A copy of that version, the exported answers and the analysis are kept outside this public repo in the course folder (`workshop_results/`).
+The co-design workshop prototype (Instant Booking, quick survey on phones, big screen mode) is tagged `workshop-v1`. Its answers stay in D1 and can still be read at `/results/` with the results key. The survey itself is closed: the API turns away new answers (410) unless `"vars": { "SURVEY_OPEN": "1" }` is added to `wrangler.jsonc` for a new round. A copy of that version, the exported answers and the analysis are kept outside this public repo in the course folder (`workshop_results/`).
 
 ## Deploy
 
