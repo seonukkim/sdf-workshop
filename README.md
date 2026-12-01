@@ -44,6 +44,7 @@ public/
   index.html          app shell, phone frame, presenter panel
   css/tmc.css         all styles, values from the Figma frames (corners smaller, see above)
   js/main.js          routes and layout
+  js/boot-guard.js    reloads once if a page opened mid-deploy got old and new files mixed and could not start
   js/store.js         state, saved choices, data lookups
   js/i18n.js          KO and EN copy
   js/personas.js      persona boards, word for word from Figma
