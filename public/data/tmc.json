@@ -1,6 +1,6 @@
 {
   "schema": "tmc-v8",
-  "note": "Prototype data for the final TrustMyChef prototype (Figma page Persona x UI, 11/24). Names, addresses, coordinates and photos of the six Guyeong-ri restaurants are real (HeXA Ulsan Info catalog). Video appearances, timestamps, menus, prices, replies, every A/B/C lineage place and its meal kit are examples made for the class prototype.",
+  "note": "Prototype data for the final TrustMyChef prototype (Figma page Persona x UI, 11/24). Names, addresses, coordinates and photos of the six Guyeong-ri restaurants are real (HeXA Ulsan Info catalog). Video appearances, timestamps, menus, prices, replies and every lineage place (Restaurant A to School C, Bakery F) are examples made for the class prototype. Bakery F stands in for a famous bakery brand.",
   "origin": {
     "at": [
       35.569038,
@@ -22,6 +22,10 @@
       "initial": {
         "ko": "백",
         "en": "P"
+      },
+      "about": {
+        "ko": "요리연구가",
+        "en": "Food entrepreneur"
       }
     },
     {
@@ -37,6 +41,10 @@
       "initial": {
         "ko": "성",
         "en": "S"
+      },
+      "about": {
+        "ko": "가수, 먹을텐데",
+        "en": "Singer, food show host"
       }
     },
     {
@@ -52,6 +60,10 @@
       "initial": {
         "ko": "정",
         "en": "J"
+      },
+      "about": {
+        "ko": "일식 셰프",
+        "en": "Japanese food chef"
       }
     },
     {
@@ -67,6 +79,10 @@
       "initial": {
         "ko": "안",
         "en": "A"
+      },
+      "about": {
+        "ko": "모수 셰프",
+        "en": "Chef of Mosu"
       }
     }
   ],
@@ -84,6 +100,10 @@
       "initial": {
         "ko": "최",
         "en": "C"
+      },
+      "about": {
+        "ko": "셰프",
+        "en": "Chef"
       }
     },
     {
@@ -99,6 +119,10 @@
       "initial": {
         "ko": "이",
         "en": "L"
+      },
+      "about": {
+        "ko": "중식 셰프",
+        "en": "Chinese food chef"
       }
     },
     {
@@ -114,6 +138,10 @@
       "initial": {
         "ko": "또",
         "en": "T"
+      },
+      "about": {
+        "ko": "맛집 유튜브",
+        "en": "Food YouTube channel"
       }
     }
   ],
@@ -152,6 +180,18 @@
       "about": {
         "ko": "요리학교",
         "en": "Culinary school"
+      }
+    },
+    {
+      "id": "f",
+      "name": {
+        "ko": "F 베이커리",
+        "en": "Bakery F"
+      },
+      "initial": "F",
+      "about": {
+        "ko": "지역을 대표하는 빵집",
+        "en": "A city's best-known bakery"
       }
     }
   ],
@@ -607,21 +647,6 @@
           "price": 49000
         }
       ],
-      "kit": {
-        "name": {
-          "ko": "코코뱅 밀키트",
-          "en": "Coq au vin kit"
-        },
-        "serves": 2,
-        "minutes": 40,
-        "price": 39000,
-        "items": [
-          { "ko": "닭 다리살 500g", "en": "Chicken thighs, 500 g", "from": "supplier" },
-          { "ko": "양송이와 베이컨", "en": "Mushrooms and bacon", "from": "supplier" },
-          { "ko": "레드와인 소스", "en": "Red wine sauce", "from": "kitchen" },
-          { "ko": "레시피 카드", "en": "Recipe card", "from": "chef" }
-        ]
-      },
       "channel": "dm",
       "reply": {
         "answer": "yes",
@@ -701,21 +726,6 @@
           "price": 24000
         }
       ],
-      "kit": {
-        "name": {
-          "ko": "생면 라구 파스타 밀키트",
-          "en": "Fresh ragu pasta kit"
-        },
-        "serves": 2,
-        "minutes": 15,
-        "price": 26000,
-        "items": [
-          { "ko": "생면 2인분", "en": "Fresh pasta for two", "from": "kitchen" },
-          { "ko": "라구 소스", "en": "Ragu sauce", "from": "kitchen" },
-          { "ko": "파르미지아노 레지아노", "en": "Parmigiano Reggiano", "from": "supplier" },
-          { "ko": "레시피 카드", "en": "Recipe card", "from": "chef" }
-        ]
-      },
       "channel": "dm",
       "reply": {
         "answer": "yes",
@@ -878,6 +888,164 @@
       "reply": {
         "answer": "yes",
         "after": 6
+      }
+    },
+    {
+      "id": "boulangerie-oh",
+      "sample": true,
+      "name": {
+        "ko": "블랑제리 오",
+        "en": "Boulangerie Oh"
+      },
+      "pin": {
+        "ko": "소금빵",
+        "en": "Salt bread"
+      },
+      "kind": {
+        "ko": "베이커리 카페",
+        "en": "Bakery cafe"
+      },
+      "at": [
+        35.568775,
+        129.244535
+      ],
+      "walk": 1,
+      "address": {
+        "ko": "울산 울주군 범서읍 (예시 주소)",
+        "en": "Beomseo-eup, Ulsan (sample)"
+      },
+      "img": null,
+      "chef": {
+        "name": {
+          "ko": "오 셰프",
+          "en": "Chef Oh"
+        },
+        "initial": {
+          "ko": "오",
+          "en": "O"
+        },
+        "entries": [
+          {
+            "org": "f",
+            "where": {
+              "ko": "F 베이커리",
+              "en": "Bakery F"
+            },
+            "note": {
+              "ko": "",
+              "en": ""
+            },
+            "years": {
+              "ko": "7년",
+              "en": "7 years"
+            },
+            "role": {
+              "ko": "제빵 파트장",
+              "en": "Head baker"
+            },
+            "source": "instagram"
+          }
+        ]
+      },
+      "menu": [
+        {
+          "name": {
+            "ko": "소금빵",
+            "en": "Salt bread"
+          },
+          "price": 3500
+        },
+        {
+          "name": {
+            "ko": "크루아상",
+            "en": "Croissant"
+          },
+          "price": 4500
+        }
+      ],
+      "channel": "dm",
+      "reply": {
+        "answer": "yes",
+        "after": 4
+      }
+    },
+    {
+      "id": "bakery-min",
+      "sample": true,
+      "name": {
+        "ko": "베이커리 민",
+        "en": "Bakery Min"
+      },
+      "pin": {
+        "ko": "우유식빵",
+        "en": "Milk bread"
+      },
+      "kind": {
+        "ko": "베이커리 카페",
+        "en": "Bakery cafe"
+      },
+      "at": [
+        35.568688,
+        129.242497
+      ],
+      "walk": 3,
+      "address": {
+        "ko": "울산 울주군 범서읍 (예시 주소)",
+        "en": "Beomseo-eup, Ulsan (sample)"
+      },
+      "img": null,
+      "chef": {
+        "name": {
+          "ko": "민 셰프",
+          "en": "Chef Min"
+        },
+        "initial": {
+          "ko": "민",
+          "en": "M"
+        },
+        "entries": [
+          {
+            "org": "f",
+            "where": {
+              "ko": "F 베이커리",
+              "en": "Bakery F"
+            },
+            "note": {
+              "ko": "",
+              "en": ""
+            },
+            "years": {
+              "ko": "4년",
+              "en": "4 years"
+            },
+            "role": {
+              "ko": "페이스트리 파트",
+              "en": "Pastry cook"
+            },
+            "source": "shopfront"
+          }
+        ]
+      },
+      "menu": [
+        {
+          "name": {
+            "ko": "우유식빵",
+            "en": "Milk bread"
+          },
+          "price": 6000
+        },
+        {
+          "name": {
+            "ko": "단팥빵",
+            "en": "Red bean bun"
+          },
+          "price": 3000
+        }
+      ],
+      "channel": "call",
+      "reply": {
+        "answer": "no",
+        "after": 5
       }
     }
   ]

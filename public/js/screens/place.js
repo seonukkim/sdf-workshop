@@ -1,10 +1,9 @@
 // 장소 상세 (Figma 837:464 영상 추천 가게, 837:843 비스트로 송)
 
-import { S, t, L, place, chef, chefOf, img } from '../store.js';
+import { S, t, L, place, chef, chefOf, originsOf, img } from '../store.js';
 import { esc, ui, toast, $ } from '../util.js';
 import { bindLinks, chefBlock, price, setChrome } from '../ui.js';
 import { go, back } from '../router.js';
-import { kitCard } from './kit.js';
 
 export function placePage(root, id) {
   const p = place(id);
@@ -36,12 +35,6 @@ export function placePage(root, id) {
       <div class="menu">${p.menu.map((m) => `<div class="menu-row"><span>${esc(L(m.name))}</span><b>${esc(price(m.price))}</b></div>`).join('')}</div>
     </section>`;
 
-  // not on the board: the chef's meal kit, under the menu (screens/kit.js)
-  const kit = p.kit ? `<section class="sec" id="kit-sec">
-      <h2 class="sec-title">${esc(t('kitSec'))}</h2>
-      ${kitCard(p)}
-    </section>` : '';
-
   root.innerHTML = `<div class="scr scr-place">
     <div class="hero">
       ${src ? `<img class="hero-img" src="${src}" alt="">` : `<div class="hero-img thumb-none">${esc(L(p.name).slice(0, 1))}</div>`}
@@ -55,7 +48,7 @@ export function placePage(root, id) {
         <h1 class="place-name">${esc(L(p.name))}</h1>
         <p class="place-kind">${esc(t('kindWalk', { kind: L(p.kind), n: p.walk }))}</p>
       </div>
-      ${recs}${chefSec}${menu}${kit}
+      ${recs}${chefSec}${menu}
     </div>
     <div class="bottom-bar"><button type="button" class="btn btn-1" id="book">${esc(t('bookCta'))}</button></div>
   </div>`;
@@ -66,9 +59,14 @@ export function placePage(root, id) {
     if (w) { toast(t('playToast', { t: w.dataset.watch })); return; }
     if (e.target.closest('#back')) { back('/'); return; }
     if (e.target.closest('#book')) {
+      // booking happens on the map: this place is picked there, under the chef or kitchen it belongs to
       S.book.from = p.id;
       S.book.picks = [p.id];
-      go('/book');
+      const o = originsOf(p)[0];
+      if (p.videos) { S.explore.mode = 'video'; S.explore.chefs.add(p.videos[0].chef); }
+      else if (o) { S.explore.mode = 'origin'; S.explore.origins.add(o); }
+      Object.assign(S.explore, { view: 'map', focus: null, collapsed: false });
+      go('/');
     }
   });
   return null;

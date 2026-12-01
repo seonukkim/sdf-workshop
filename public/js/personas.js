@@ -107,19 +107,6 @@ export const PERSONAS = {
           { id: 'book-done', label: { ko: '확정', en: 'Booked' } },
         ],
       },
-      {
-        // Not on the Figma board: the meal kit idea from the team chat on 2026-11-29 (a chef's own ingredients and
-        // recipe, sold to diners who follow that chef's kitchen), with the pick on Home that the team asked for.
-        id: 'kit',
-        title: { ko: '셰프 재료로 집에서', en: "The chef's ingredients at home" },
-        pains: { ko: 'Life goal', en: 'Life goal' },
-        text: { ko: '홈을 열자 따라가는 A 레스토랑 출신 셰프들의 밀키트가 추천으로 떴다. 비스트로 송의 코코뱅 밀키트에는 송 셰프가 가게에서 쓰는 재료와 레시피 카드가 들어 있었고, 재료마다 어디서 받는지와 누가 쓴 목록인지가 적혀 있었다. 다음 날 새벽에 받아 여자친구와 집에서 만들어 먹었고, 다음에는 가게에 가서 코스로 먹어 보기로 했다.', en: "When he opened Home, meal kits from chefs who trained at Restaurant A, a kitchen he follows, came up as a pick. Bistro Song's coq au vin kit held the ingredients Chef Song uses at the bistro and his recipe card, and each ingredient said where it came from and who wrote the list. It arrived early the next morning, he made it at home with his girlfriend, and they decided to have the full course at the bistro next time." },
-        steps: [
-          { id: 'home-kit', label: { ko: '홈 추천', en: 'Home pick' } },
-          { id: 'kit', label: { ko: '밀키트', en: 'Meal kit' } },
-          { id: 'kit-done', label: { ko: '주문 완료', en: 'Ordered' } },
-        ],
-      },
     ],
   },
 

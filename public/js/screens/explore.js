@@ -1,20 +1,18 @@
-// 탐색 (Figma 837:96 지도, 837:220 카드 접음, 837:346 핀 누름, 837:520 셰프 출신 탭, 837:616 A 레스토랑 누름, 837:728 핀 누름)
+// 탐색: brands on the map and the table request, half and half.
+// Upper half (Figma 837:96 지도, 837:220 카드 접음, 837:346 핀 누름, 837:520 셰프 출신 탭, 837:616 A 레스토랑 누름, 837:728 핀 누름):
+// brand cards for the chefs and kitchens you follow; every place tied to a picked brand carries that brand's mark,
+// on its pin and on its row, so who vouches for what reads without lines. Lower half: the board's request steps
+// (837:888 조건, 837:929 and 837:1021 고르기) moved onto the same screen, so finding places through a brand and
+// asking them for a table show together (team, 2026-12-01).
 
-import { S, t, L, chef, origin, followedChefs, followedOrigins, placesForChef, placesForOrigin, img, saveFollows } from '../store.js';
+import { S, t, L, chef, origin, followedChefs, followedOrigins, placesForChef, placesForOrigin, img, saveFollows, visiblePlaces, brandOf, brandsOf } from '../store.js';
 import { esc, ui, toast, $, eul } from '../util.js';
 import { mountMap } from '../map.js';
-import { navBar, bindLinks, videoSub, walkText, placeRow, lineageRow, avatar40, openSheet, insetTop, setChrome } from '../ui.js';
+import { navBar, bindLinks, videoSub, walkText, placeRow, lineageRow, openSheet, insetTop, setChrome } from '../ui.js';
 import { go } from '../router.js';
+import { candidates, condChips, editConditions, startRun, MAX } from './book.js';
 
-export function visiblePlaces() {
-  const ex = S.explore;
-  const seen = new Set();
-  const out = [];
-  const add = (p) => { if (!seen.has(p.id)) { seen.add(p.id); out.push(p); } };
-  if (ex.mode === 'video') [...ex.chefs].forEach((id) => placesForChef(id).forEach(add));
-  else [...ex.origins].forEach((id) => placesForOrigin(id).forEach(add));
-  return out;
-}
+export { visiblePlaces };
 
 export const mapAt = (w) => [Math.round((w * 295) / 393), 350 - 46 + insetTop()];
 
@@ -23,9 +21,17 @@ export function showOriginOnMap(id) {
   Object.assign(S.explore, { mode: 'origin', origins: new Set([id]), view: 'map', focus: null, collapsed: false });
 }
 
+// "백종원 영상 속 닭칼국수" or "A 레스토랑 출신 셰프", said for the brand the place is shown under
+function brandSub(p, br) {
+  if (!br) return videoSub(p, { compact: true });
+  if (br.kind === 'origin') return t('fromOriginChef', { origin: L(br.item.name) });
+  return t('inVideo', { who: L(S.lang === 'ko' ? br.item.name : br.item.short), dish: L(p.pin) });
+}
+
 export function explore(root) {
   setChrome();
   const ex = S.explore;
+  const b = S.book;
   root.innerHTML = `<div class="scr scr-explore">
     <div class="map" id="map"></div>
     <div class="list-view" id="list" hidden></div>
@@ -37,8 +43,14 @@ export function explore(root) {
     <button type="button" class="expand" id="expand" aria-label="${esc(t('expand'))}" hidden>${ui('expand-down-46', 62, 62)}</button>
     <button type="button" class="locate" id="locate" aria-label="${esc(t('locate'))}">${ui('icon-crosshair', 20)}</button>
     <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${esc(t('osm'))}</a>
-    <button type="button" class="fab" id="fab">${ui('icon-bolt', 18)}<span>${esc(t('bookCta'))}</span></button>
     <div id="card-slot"></div>
+    <section class="sheet sheet--ask" aria-labelledby="ask-title">
+      <div class="grabber"></div>
+      <div class="list-head"><h2 class="sec-title" id="ask-title">${esc(t('askTitle'))}</h2><span class="list-count" id="count"></span></div>
+      <div class="cond cond--sheet" id="cond"></div>
+      <div class="cand-list" id="cands"></div>
+      <div class="cta-fade"><button type="button" class="btn btn-1" id="ask"></button></div>
+    </section>
     ${navBar('explore')}
   </div>`;
   const scr = $('.scr-explore', root);
@@ -53,21 +65,37 @@ export function explore(root) {
     onMap: () => { if (ex.focus) { ex.focus = null; refresh(); } },
   });
 
-  function pins() {
-    return visiblePlaces().map((p) => ({ id: p.id, at: p.pinAt || p.at, label: L(p.pin), state: ex.focus === p.id ? 'view' : 'base' }));
+  function pins(cands) {
+    return cands.map((p) => ({
+      id: p.id,
+      at: p.pinAt || p.at,
+      label: L(p.pin),
+      marks: brandsOf(p).map((x) => x.letter),
+      state: b.picks.includes(p.id) ? 'fill' : ex.focus === p.id ? 'view' : 'base',
+    }));
   }
+
+  // A brand card: the brand's mark (the same one its places carry), its name and who it is.
+  const brandCard = (kind, x, on) => `<button type="button" class="brand-card${on ? ' on' : ''}" aria-pressed="${on}" data-${kind}="${x.id}">
+      <span class="mark mark--lg">${esc(kind === 'chef' ? L(x.initial) : x.initial)}</span>
+      <span class="brand-text"><span class="brand-name">${esc(L(x.name))}</span><span class="brand-sub">${esc(L(x.about))}</span></span>
+    </button>`;
+  const addCard = (kind) => `<button type="button" class="brand-card brand-card--add" data-add="${kind}">
+      <span class="mark mark--lg mark--add" aria-hidden="true">+</span>
+      <span class="brand-text"><span class="brand-name">${esc(t(kind === 'chef' ? 'addChef' : 'addOrigin'))}</span></span>
+    </button>`;
 
   function modeCard() {
     const isVideo = ex.mode === 'video';
     const items = isVideo
-      ? followedChefs().map((c) => avatar40({ letter: L(c.initial), on: ex.chefs.has(c.id), label: L(S.lang === 'ko' ? c.name : c.short), attrs: `data-chef="${c.id}"` })).join('') + avatar40({ add: true, label: t('addChef'), attrs: 'data-add="chef"' })
-      : followedOrigins().map((o) => avatar40({ letter: o.initial, on: ex.origins.has(o.id), label: L(o.name), attrs: `data-origin="${o.id}"` })).join('') + avatar40({ add: true, label: t('addOrigin'), attrs: 'data-add="origin"' });
+      ? followedChefs().map((c) => brandCard('chef', c, ex.chefs.has(c.id))).join('') + addCard('chef')
+      : followedOrigins().map((o) => brandCard('origin', o, ex.origins.has(o.id))).join('') + addCard('origin');
     return `<div class="seg" role="tablist">
         <button type="button" role="tab" class="seg-item${isVideo ? ' on' : ''}" aria-selected="${isVideo}" data-mode="video">${esc(t('modeVideo'))}</button>
         <button type="button" role="tab" class="seg-item${!isVideo ? ' on' : ''}" aria-selected="${!isVideo}" data-mode="origin">${esc(t('modeOrigin'))}</button>
       </div>
       <button type="button" class="collapse" id="collapse" aria-label="${esc(t('collapse'))}">${ui('collapse-up', 32)}</button>
-      <div class="av-row ${isVideo ? 'av-row--video' : 'av-row--origin'}">${items}</div>`;
+      <div class="brand-row">${items}</div>`;
   }
 
   function card() {
@@ -78,23 +106,41 @@ export function explore(root) {
       ${src ? `<span class="pc-img"><img src="${src}" alt=""></span>` : `<span class="pc-img thumb-none">${esc(L(p.name).slice(0, 1))}</span>`}
       <span class="pc-text">
         <span class="pc-title">${esc(L(p.name))}</span>
-        <span class="pc-sub">${esc(videoSub(p, { compact: true }))}</span>
+        <span class="pc-sub">${esc(brandSub(p, brandOf(p)))}</span>
         <span class="pc-walk">${esc(walkText(p))}</span>
       </span>
       ${ui('icon-chevron-20', 20, 20, 'pc-chev')}
     </a>`;
   }
 
+  // the list button: the same places with each chef's career and source (full screen)
   function list() {
-    const ps = visiblePlaces().sort((a, b) => a.walk - b.walk);
+    const ps = visiblePlaces().sort((a, c) => a.walk - c.walk);
     if (!ps.length) return `<p class="empty">${esc(t(ex.mode === 'video' ? 'pickChefFirst' : 'pickOriginFirst'))}</p>`;
     if (ex.mode === 'origin') return ps.map(lineageRow).join('');
     return ps.map((p) => placeRow(p, { right: walkText(p) })).join('');
   }
 
+  // lower half: the places above, to pick up to three and ask at once
+  function askHalf(cands) {
+    b.picks = b.picks.filter((id) => cands.some((p) => p.id === id));
+    const n = b.picks.length;
+    $('#count', root).textContent = n ? t('nSelected', { n }) : '';
+    $('#cond', root).innerHTML = condChips();
+    $('#cands', root).innerHTML = cands.length
+      ? cands.map((p) => {
+        const brs = brandsOf(p);
+        return placeRow(p, { sub: brandSub(p, brs[0]), marks: brs.map((x) => x.letter), right: walkText(p, b.range), radio: b.picks.includes(p.id), href: false });
+      }).join('')
+      : `<p class="empty">${esc(t(ex.mode === 'video' ? 'pickChefFirst' : 'pickOriginFirst'))}</p>`;
+    const ask = $('#ask', root);
+    ask.disabled = n === 0;
+    ask.textContent = n === 0 ? t('pickPlaces') : (S.lang === 'en' && n > 1 ? t('askNs', { n }) : t('askN', { n }));
+  }
+
   function refresh() {
-    const vis = visiblePlaces();
-    if (ex.focus && !vis.some((p) => p.id === ex.focus)) ex.focus = null;
+    const cands = candidates();
+    if (ex.focus && !cands.some((p) => p.id === ex.focus)) ex.focus = null;
     scr.dataset.view = ex.view;
     scr.classList.toggle('has-card', !!ex.focus && ex.view === 'map');
     scr.classList.toggle('collapsed', ex.collapsed);
@@ -107,7 +153,8 @@ export function explore(root) {
     $('#list', root).hidden = ex.view !== 'list';
     if (ex.view === 'list') $('#list', root).innerHTML = list();
     $('#card-slot', root).innerHTML = ex.view === 'map' ? card() : '';
-    map.setPins(pins());
+    askHalf(cands);
+    map.setPins(pins(cands));
   }
 
   function toggleChef(id) {
@@ -126,6 +173,13 @@ export function explore(root) {
     }
     refresh();
   }
+  function togglePick(id) {
+    const i = b.picks.indexOf(id);
+    if (i >= 0) b.picks.splice(i, 1);
+    else if (b.picks.length >= MAX) { toast(t('maxThree')); return; }
+    else b.picks.push(id);
+    refresh();
+  }
 
   scr.addEventListener('click', (e) => {
     const m = e.target.closest('[data-mode]');
@@ -136,14 +190,19 @@ export function explore(root) {
     if (o) return toggleOrigin(o.dataset.origin);
     const a = e.target.closest('[data-add]');
     if (a) return openAddSheet(a.dataset.add, refresh);
+    const r = e.target.closest('[data-row]');
+    if (r) return togglePick(r.dataset.row);
+    if (e.target.closest('[data-edit]')) { editConditions(refresh); return; }
+    if (e.target.closest('#ask')) { if (b.picks.length) { startRun(); go('/book/wait'); } return; }
     if (e.target.closest('#collapse')) { ex.collapsed = true; refresh(); return; }
     if (e.target.closest('#expand')) { ex.collapsed = false; refresh(); return; }
     if (e.target.closest('#view-switch')) { ex.view = ex.view === 'map' ? 'list' : 'map'; refresh(); return; }
-    if (e.target.closest('#locate')) { map.recenter(); return; }
-    if (e.target.closest('#fab')) { S.book.from = null; go('/book'); }
+    if (e.target.closest('#locate')) map.recenter();
   });
 
   refresh();
+  // /book opens the conditions over this screen
+  if (b.openWhen) { b.openWhen = false; editConditions(refresh); }
   return () => map.destroy();
 }
 

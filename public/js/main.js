@@ -2,10 +2,9 @@ import { S, onChange, origin } from './store.js';
 import { route, initRouter, render } from './router.js';
 import { explore, showOriginOnMap } from './screens/explore.js';
 import { placePage } from './screens/place.js';
-import { bookWhen, bookChoose, bookWait, bookDone } from './screens/book.js';
+import { bookWait, bookDone } from './screens/book.js';
 import { home, bookings, me, search } from './screens/tabs.js';
 import { ownerDm, ownerProfile } from './screens/owner.js';
-import { kitPage, kitDone } from './screens/kit.js';
 import { initPanel } from './panel.js';
 
 route(/^\/$/, explore);
@@ -20,14 +19,16 @@ route(/^\/origin\/([\w-]+)$/, (root, id) => {
   history.replaceState(history.state, '', '/');
   return explore(root);
 });
-route(/^\/book$/, bookWhen);
-route(/^\/book\/choose$/, bookChoose);
+// Booking starts on the map: /book opens the conditions over it, and places are picked in its lower half.
+route(/^\/book(\/choose)?$/, (root, choose) => {
+  if (!choose) S.book.openWhen = true;
+  history.replaceState(history.state, '', '/');
+  return explore(root);
+});
 route(/^\/book\/wait$/, bookWait);
 route(/^\/book\/done$/, bookDone);
 route(/^\/owner$/, ownerDm);
 route(/^\/owner\/profile$/, ownerProfile);
-route(/^\/kit\/done$/, kitDone);
-route(/^\/kit\/([\w-]+)$/, kitPage);
 
 // Wide screens show the phone in a frame (with the Figma status bar); phones get the app full screen.
 const FRAMED = window.matchMedia('(min-width: 600px)');

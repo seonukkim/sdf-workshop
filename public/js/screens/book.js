@@ -1,14 +1,15 @@
 // 한 번에 자리 묻기 (Figma 837:888 조건, 837:929 고르기, 837:1021 3곳, 837:1123 답 오는 중, 837:1185 하나 고르기, 837:1246 확정)
-// Replies are simulated in the browser. No restaurant is contacted.
+// Steps 1 to 3 now happen on the map screen (screens/explore.js): the conditions open as a sheet over it and the
+// places are picked in its lower half, so finding places and asking them show together. Replies are simulated
+// in the browser. No restaurant is contacted.
 
-import { S, t, L, place, img, saveBooking, emit, onChange } from '../store.js';
+import { S, t, L, place, img, saveBooking, emit, onChange, visiblePlaces } from '../store.js';
 import { esc, ui, toast, $, ro, seoulNow } from '../util.js';
 import { mountMap } from '../map.js';
-import { bindLinks, placeRow, walkText, videoSub, openSheet, confirmSheet, insetTop, setChrome } from '../ui.js';
-import { go, back } from '../router.js';
-import { visiblePlaces, mapAt } from './explore.js';
+import { bindLinks, videoSub, openSheet, confirmSheet, insetTop, setChrome } from '../ui.js';
+import { go } from '../router.js';
 
-const MAX = 3;
+export const MAX = 3;
 const WHEN_FIXED = ['now', '30', '60'];
 const WHEN_TIMES = ['18', '19', '20', '21'];
 const HOUR = { 18: 18, 19: 19, 20: 20, 21: 21 };
@@ -18,7 +19,7 @@ const whenShort = (w) => t('ws_' + w);
 const partyText = (n) => (S.lang === 'ko' ? `${n}명` : `${n} ${n === 1 ? 'person' : 'people'}`);
 
 // Places that can be asked: what the map shows now (plus the place the guest came from).
-function candidates() {
+export function candidates() {
   let list = visiblePlaces();
   if (!list.length) list = S.data.places.filter((p) => p.videos);
   if (S.book.from && !list.some((p) => p.id === S.book.from)) list = [place(S.book.from), ...list];
@@ -29,52 +30,43 @@ function candidates() {
 
 const bookAt = (w) => [Math.round((w * 295) / 393), 260 - 46 + insetTop()];
 
-// ================================================================ 1 조건
-export function bookWhen(root) {
-  setChrome();
+// ================================================================ 1 조건, as a sheet over the map
+export function editConditions(after) {
   const b = S.book;
-  root.innerHTML = `<div class="scr scr-book1">
-    <div class="map" id="map"></div>
-    <div class="scrim scrim--fixed" id="scrim"></div>
-    <section class="sheet sheet--static" aria-labelledby="bk-title">
-      <div class="grabber"></div>
-      <h1 class="sheet-title sheet-title--20" id="bk-title">${esc(t('bookTitle'))}</h1>
-      <p class="sheet-sub">${esc(t('bookSub'))}</p>
-      <p class="field-label">${esc(t('party'))}</p>
-      <div class="stepper">
-        <button type="button" data-step="-1" aria-label="-">−</button>
-        <b id="party">${esc(t('partyN', { n: b.party }))}</b>
-        <button type="button" data-step="1" aria-label="+">+</button>
-      </div>
-      <p class="field-label">${esc(t('when'))}</p>
-      <div class="opts" id="when"></div>
-      <p class="field-label">${esc(t('range'))}</p>
-      <div class="opts" id="range"></div>
-      <button type="button" class="btn btn-1 sheet-cta" id="go">${esc(t('seeNearby'))}</button>
-    </section>
-  </div>`;
-  const map = mountMap($('#map', root), { origin: S.data.origin.at, zoom: S.data.origin.zoom, at: mapAt, pins: [], interactive: false });
-
+  const s = openSheet(`
+    <h2 class="sheet-title">${esc(t('bookTitle'))}</h2>
+    <p class="sheet-sub">${esc(t('bookSub'))}</p>
+    <p class="field-label">${esc(t('party'))}</p>
+    <div class="stepper">
+      <button type="button" data-step="-1" aria-label="-">−</button>
+      <b class="party-n"></b>
+      <button type="button" data-step="1" aria-label="+">+</button>
+    </div>
+    <p class="field-label">${esc(t('when'))}</p>
+    <div class="opts when-opts"></div>
+    <p class="field-label">${esc(t('range'))}</p>
+    <div class="opts range-opts"></div>
+    <button type="button" class="btn btn-1 sheet-cta" data-ok>${esc(t('seeNearby'))}</button>`, { onClose: () => after?.() });
+  const el = s.el;
   function paint() {
-    $('#party', root).textContent = t('partyN', { n: b.party });
+    $('.party-n', el).textContent = t('partyN', { n: b.party });
     const timePicked = WHEN_TIMES.includes(b.when);
-    $('#when', root).innerHTML = WHEN_FIXED.map((w) => opt(whenLabel(w), b.when === w, `data-when="${w}"`)).join('')
+    $('.when-opts', el).innerHTML = WHEN_FIXED.map((w) => opt(whenLabel(w), b.when === w, `data-when="${w}"`)).join('')
       + opt(timePicked ? whenLabel(b.when) : t('w_pick'), timePicked, 'data-pick-time');
-    $('#range', root).innerHTML = ['walk', 'drive'].map((r) => opt(t('r_' + r), b.range === r, `data-range="${r}"`)).join('');
+    $('.range-opts', el).innerHTML = ['walk', 'drive'].map((r) => opt(t('r_' + r), b.range === r, `data-range="${r}"`)).join('');
   }
-  root.addEventListener('click', (e) => {
-    const s = e.target.closest('[data-step]');
-    if (s) { b.party = Math.min(10, Math.max(1, b.party + Number(s.dataset.step))); paint(); return; }
+  el.addEventListener('click', (e) => {
+    const st = e.target.closest('[data-step]');
+    if (st) { b.party = Math.min(10, Math.max(1, b.party + Number(st.dataset.step))); paint(); return; }
     const w = e.target.closest('[data-when]');
     if (w) { b.when = w.dataset.when; paint(); return; }
     if (e.target.closest('[data-pick-time]')) { pickTime(paint); return; }
     const r = e.target.closest('[data-range]');
     if (r) { b.range = r.dataset.range; paint(); return; }
-    if (e.target.closest('#go')) { go('/book/choose'); return; }
-    if (e.target.closest('#scrim')) back('/');
+    if (e.target.closest('[data-ok]')) s.close('ok');
   });
   paint();
-  return () => map.destroy();
+  return s;
 }
 
 const opt = (label, on, attrs) => `<button type="button" class="opt${on ? ' on' : ''}" aria-pressed="${on}" ${attrs}>${esc(label)}</button>`;
@@ -91,69 +83,12 @@ function pickTime(after) {
   });
 }
 
-// header used from step 2 on: title + condition chips, or title + summary + cancel
-function headChips() {
+// ================================================================ 2, 3 고르기: condition chips for the map's lower half (837:929 header)
+export function condChips() {
   const b = S.book;
-  return `<header class="mode-head">
-    <button type="button" class="head-x" id="close" aria-label="${esc(t('close'))}">${ui('icon-close-24', 24)}</button>
-    <h1 class="head-title">${esc(t('bookTitle'))}</h1>
-    <div class="cond">
-      <button type="button" class="cond-chip" data-edit>${esc(partyText(b.party))}${ui('icon-down-14', 14)}</button>
-      <button type="button" class="cond-chip" data-edit>${esc(whenLabel(b.when))}${ui('icon-down-14', 14)}</button>
-      <button type="button" class="cond-chip" data-edit>${esc(t('r_' + b.range))}${ui('icon-down-14', 14)}</button>
-    </div>
-  </header>`;
-}
-
-// ================================================================ 2 고르기
-export function bookChoose(root) {
-  setChrome();
-  const b = S.book;
-  stopRun();
-  root.innerHTML = `<div class="scr scr-book2">
-    <div class="map" id="map"></div>
-    ${headChips()}
-    <section class="sheet sheet--list-fixed">
-      <div class="grabber"></div>
-      <div class="list-head"><h2 class="sec-title">${esc(t('nearby'))}</h2><span class="list-count" id="count"></span></div>
-      <div class="cand-list" id="cands"></div>
-      <div class="cta-fade"><button type="button" class="btn btn-1" id="ask"></button></div>
-    </section>
-  </div>`;
-  const cands = candidates();
-  b.picks = b.picks.filter((id) => cands.some((p) => p.id === id));
-  const map = mountMap($('#map', root), {
-    origin: S.data.origin.at, zoom: S.data.origin.zoom, at: bookAt, pins: [],
-    onPin: (id) => toggle(id),
-  });
-
-  function toggle(id) {
-    const i = b.picks.indexOf(id);
-    if (i >= 0) b.picks.splice(i, 1);
-    else if (b.picks.length >= MAX) { toast(t('maxThree')); return; }
-    else b.picks.push(id);
-    paint();
-  }
-  function paint() {
-    const n = b.picks.length;
-    $('#count', root).textContent = n ? t('nSelected', { n }) : '';
-    $('#cands', root).innerHTML = cands.length
-      ? cands.map((p) => placeRow(p, { right: walkText(p, b.range), radio: b.picks.includes(p.id), href: false })).join('')
-      : `<p class="empty">${esc(t('noneInRange'))}</p>`;
-    const ask = $('#ask', root);
-    ask.disabled = n === 0;
-    ask.textContent = n === 0 ? t('pickPlaces') : (S.lang === 'en' && n > 1 ? t('askNs', { n }) : t('askN', { n }));
-    map.setPins(cands.map((p) => ({ id: p.id, at: p.pinAt || p.at, label: L(p.pin), state: b.picks.includes(p.id) ? 'fill' : 'base' })));
-  }
-  root.addEventListener('click', (e) => {
-    const r = e.target.closest('[data-row]');
-    if (r) { toggle(r.dataset.row); return; }
-    if (e.target.closest('[data-edit]')) { go('/book'); return; }
-    if (e.target.closest('#close')) { b.picks = []; b.from = null; go('/', { replace: true }); return; }
-    if (e.target.closest('#ask') && b.picks.length) { startRun(); go('/book/wait'); }
-  });
-  paint();
-  return () => map.destroy();
+  return `<button type="button" class="cond-chip" data-edit>${esc(partyText(b.party))}${ui('icon-down-14', 14)}</button>
+    <button type="button" class="cond-chip" data-edit>${esc(whenLabel(b.when))}${ui('icon-down-14', 14)}</button>
+    <button type="button" class="cond-chip" data-edit>${esc(t('r_' + b.range))}${ui('icon-down-14', 14)}</button>`;
 }
 
 // ================================================================ simulation
@@ -193,7 +128,7 @@ const runDone = (run) => run.rows.every((r) => r.state !== 'asking');
 export function bookWait(root) {
   setChrome();
   const run = S.book.run;
-  if (!run) { go('/book/choose', { replace: true }); return null; }
+  if (!run) { go('/', { replace: true }); return null; }
   root.innerHTML = `<div class="scr scr-book4">
     <div class="map" id="map"></div>
     <header class="mode-head mode-head--status">
@@ -263,12 +198,12 @@ export function bookWait(root) {
       stopRun();
       S.book.run = null;
       toast(t('requestCanceled'));
-      go('/book/choose', { replace: true });
+      go('/', { replace: true });
       return;
     }
     const btn = e.target.closest('#confirm');
     if (!btn || btn.disabled) return;
-    if (btn.dataset.act === 'others') { S.book.run = null; go('/book/choose', { replace: true }); return; }
+    if (btn.dataset.act === 'others') { S.book.run = null; go('/', { replace: true }); return; }
     if (btn.dataset.act === 'book') confirmBooking();
   });
   const off = onChange((what) => { if (what === 'run') paint(); });
@@ -384,9 +319,11 @@ export function jumpBook(step) {
   S.explore.chefs = new Set(['baek', 'sung']);
   S.explore.focus = null;
   const three = ['eonyang-dak-kalguksu', 'eoha-bokguk', 'hwanggung-jjajang-dowon'];
-  if (step === 'book-when') { b.picks = []; go('/book'); return; }
-  if (step === 'book-one') { b.picks = ['hwanggung-jjajang-dowon']; go('/book/choose'); return; }
-  if (step === 'book-three') { b.picks = three.slice(); go('/book/choose'); return; }
+  S.explore.view = 'map';
+  S.explore.collapsed = false;
+  if (step === 'book-when') { b.picks = []; b.openWhen = true; go('/'); return; }
+  if (step === 'book-one') { b.picks = ['hwanggung-jjajang-dowon']; go('/'); return; }
+  if (step === 'book-three') { b.picks = three.slice(); go('/'); return; }
   if (step === 'book-wait' || step === 'book-pick') {
     b.picks = ['hwanggung-jjajang-dowon', 'eonyang-dak-kalguksu', 'eoha-bokguk'];
     startRun({ answered: step === 'book-pick' ? b.picks : ['hwanggung-jjajang-dowon'] });

@@ -6,7 +6,6 @@ import { navBar, bindLinks, placeRow, lineageRow, walkText, avatar40, setChrome 
 import { go, back } from '../router.js';
 import { summaryCard, bindStoreActions, bookingTime, cancelBookingFlow } from './book.js';
 import { openAddSheet, showOriginOnMap } from './explore.js';
-import { kitTile, kitsForMe, kitPickDue, openKitPick } from './kit.js';
 
 function bookingCard(bk) {
   const p = place(bk.placeId);
@@ -23,21 +22,17 @@ export function home(root) {
   setChrome();
   const near = videoPlaces().filter((p) => p.videos.some((v) => S.follows.chefs.includes(v.chef))).sort((a, b) => a.walk - b.walk);
   const origins = followedOrigins().filter((o) => placesForOrigin(o.id).length);
-  const kits = kitsForMe();
   root.innerHTML = `<div class="scr scr-tab">
     <div class="page">
       <header class="page-head"><h1 class="page-title">${esc(t('homeTitle'))}</h1><p class="page-sub">${esc(t('homeSub', { name: S.lang === 'ko' ? '선혁' : 'Seonhyeok' }))}</p></header>
       ${S.booking ? `<section class="sec"><h2 class="sec-title">${esc(t('todayBooking'))}</h2>${bookingCard(S.booking)}</section>` : ''}
       <section class="sec"><h2 class="sec-title">${esc(t('nearbyVideo'))}</h2><div class="rows">${near.map((p) => placeRow(p, { right: walkText(p) })).join('')}</div></section>
       ${origins.map((o) => `<section class="sec"><div class="sec-head"><h2 class="sec-title">${esc(t('originPlaces', { origin: L(o.name) }))}</h2><a class="sec-link" href="/origin/${o.id}" data-go="/origin/${o.id}">${esc(t('seeOnMap'))}</a></div><div class="rows">${placesForOrigin(o.id).sort((a, b) => a.walk - b.walk).slice(0, 3).map(lineageRow).join('')}</div></section>`).join('')}
-      ${kits.length ? `<section class="sec"><h2 class="sec-title">${esc(t('kitHomeSec'))}</h2><div class="kit-strip">${kits.map(kitTile).join('')}</div></section>` : ''}
     </div>
     ${navBar('home')}
   </div>`;
   bindLinks(root);
-  // Meal kit pick, shown like a delivery app's popup but chosen only from the kitchens this diner follows.
-  const timer = kitPickDue() ? setTimeout(openKitPick, 450) : null;
-  return () => clearTimeout(timer);
+  return null;
 }
 
 // ---------------------------------------------------------------- 예약

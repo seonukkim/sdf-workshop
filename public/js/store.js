@@ -24,7 +24,7 @@ export function lsSet(key, value) {
 const okLang = (v) => (v === 'ko' || v === 'en' ? v : null);
 const deviceLang = () => (/^ko\b/i.test(navigator.languages?.[0] || navigator.language || '') ? 'ko' : 'en');
 
-const DEFAULT_FOLLOWS = { chefs: ['baek', 'sung', 'jung', 'ahn'], origins: ['a', 'b', 'c'] };
+const DEFAULT_FOLLOWS = { chefs: ['baek', 'sung', 'jung', 'ahn'], origins: ['a', 'b', 'c', 'f'] };
 
 export const S = {
   data: null,
@@ -41,10 +41,6 @@ export const S = {
   book: { party: 2, when: '19', range: 'walk', picks: [], from: null, run: null },
   booking: lsGet('tmc8.booking', null),
   owner: { profile: lsGet('tmc8.owner', null), dm: null },
-  kit: { qty: 1, get: 'dawn' },
-  order: null,
-  // the meal kit pick on Home shows once per visit, and not again that day after "오늘 그만 보기"
-  kitPop: { shown: false },
 };
 
 // A booking only counts for the day it was made (the app shows it as today's booking).
@@ -100,9 +96,33 @@ export const originsOf = (p) => {
 export const placesForChef = (id) => S.data.places.filter((p) => p.videos?.some((v) => v.chef === id));
 export const placesForOrigin = (id) => S.data.places.filter((p) => originsOf(p).includes(id));
 export const videoPlaces = () => S.data.places.filter((p) => p.videos);
-// Meal kits sit on the sample lineage places only, never on the real Guyeong-ri restaurants.
-export const kitPlaces = () => S.data.places.filter((p) => p.kit);
-export const kitsForOrigins = (ids) => kitPlaces().filter((p) => originsOf(p).some((o) => ids.includes(o)));
+
+// Places the map shows for the chefs or kitchens picked on it.
+export function visiblePlaces() {
+  const ex = S.explore;
+  const seen = new Set();
+  const out = [];
+  const add = (p) => { if (!seen.has(p.id)) { seen.add(p.id); out.push(p); } };
+  if (ex.mode === 'video') [...ex.chefs].forEach((id) => placesForChef(id).forEach(add));
+  else [...ex.origins].forEach((id) => placesForOrigin(id).forEach(add));
+  return out;
+}
+
+// The brands a place is shown under right now (at most two): the picked chefs whose videos it was in,
+// or the picked kitchens its chef came from; else its own first chef or kitchen.
+export function brandsOf(p) {
+  const ex = S.explore;
+  const asChef = (id) => { const c = chef(id); return c && { kind: 'chef', id: c.id, letter: L(c.initial), item: c }; };
+  const asOrigin = (id) => { const o = origin(id); return o && { kind: 'origin', id: o.id, letter: o.initial, item: o }; };
+  const vids = (p.videos || []).map((v) => v.chef);
+  const os = originsOf(p);
+  let out = [];
+  if (ex.mode === 'video') out = vids.filter((id) => ex.chefs.has(id)).map(asChef);
+  else out = os.filter((id) => ex.origins.has(id)).map(asOrigin);
+  if (!out.length) out = [vids.length ? asChef(vids[0]) : asOrigin(os[0])];
+  return out.filter(Boolean).slice(0, 2);
+}
+export const brandOf = (p) => brandsOf(p)[0] || null;
 
 export const img = (p, size = 480) => {
   if (!p.img) return null;
@@ -117,8 +137,6 @@ export function resetDemo() {
   S.explore = { mode: 'video', chefs: new Set(['baek', 'sung']), origins: new Set(), collapsed: false, view: 'map', focus: null };
   S.book = { party: 2, when: '19', range: 'walk', picks: [], from: null, run: null };
   S.owner.dm = null;
-  S.kit = { qty: 1, get: 'dawn' };
-  S.order = null;
-  S.kitPop.shown = false;
-  lsSet('tmc8.kitPopOff', null);
+  S.follows = structuredClone(DEFAULT_FOLLOWS);
+  saveFollows();
 }

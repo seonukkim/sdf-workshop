@@ -6,6 +6,8 @@ The design rules of this prototype, written in the DESIGN.md format used on getd
 
 A map first utility for people who pick restaurants by the chef. White surfaces, navy ink and a single warm orange for actions and selection. Trust comes from information (a chef's career line and where that claim comes from), so text carries the screen and decoration stays out: no gradients, no emoji, no illustration.
 
+The unit of trust is the brand: a chef (백종원, 성시경) or a kitchen (Restaurant A, Bakery F). A brand has one black mark. The mark sits on the brand's card and on every place tied to it, so the map shows who vouches for what at a glance. The map screen is half brands, half booking: the upper half finds places through brands, the lower half asks them for a table.
+
 ## 2. Color Palette & Roles
 
 | Token | Value | Role |
@@ -13,7 +15,7 @@ A map first utility for people who pick restaurants by the chef. White surfaces,
 | `--brand` | #CC4410 | primary buttons, selected state, pins, lineage chip text |
 | `--brand-tint` | #FFF3EC | selected option fill, active nav pill |
 | `--brand-10` | rgba(204, 68, 16, .1) | lineage chip and status chip fill |
-| `--ink` | #1D2B42 | titles, body text, prices |
+| `--ink` | #1D2B42 | titles, body text, brand marks |
 | `--ink-2` | #3A4658 | second line on cards |
 | `--ink-3` | #5C6A7E | supporting text, labels, secondary links |
 | `--ink-5` | #68788E | bottom nav labels |
@@ -51,18 +53,20 @@ Noto Sans KR 400, 500 and 700 from Google Fonts, then system-ui, Apple SD Gothic
 - **Floating button** `.fab`: 48 px, brand, `--shadow-1`, over the map only.
 - **Options** `.opt`: 40 px (34 px small), 1 px `--line`, 6 px corners; selected is a 1.5 px brand border on `--brand-tint` with brand text.
 - **Cards**: white, 8 px corners, 16 px padding. On a white page they get a 1 px `--line` border (`.bk-card`, `.summary`, `.entry`); over the map they get `--shadow-1` instead (`.place-card`).
-- **Thumbnails**: 48 px in rows, 56 px in answer and booking cards, 112 × 64 in the pin card, 148 × 112 in kit tiles; 4 px corners. A place without a photo shows its first letter on `--seg`.
+- **Thumbnails**: 48 px in rows, 56 px in answer and booking cards, 112 × 64 in the pin card; 4 px corners. A place without a photo shows its first letter on `--seg`.
+- **Brand card** `.brand-card`: 150 × 60, 1 px `--line`, 8 px corners; a 34 px mark, the name (14 / 20 at 700) and who the brand is (11 / 16, `--ink-3`). Picked: 1.5 px brand border on `--brand-tint`. The cards sit in the map card and scroll sideways.
+- **Brand mark** `.mark`: a black (`--ink`) circle with the brand's initial in white, 18 px on pins, 16 px in rows, 34 px on cards. Up to two marks overlap with a white ring when two brands vouch for one place.
 - **Chips** (`.lineage-chip`, `.status-chip`, `.time-chip`): 4 px corners.
-- **Pins**: 26 px label with a 1.5 px brand border and 4 px corners, pointer below.
+- **Pins**: 26 px label with a 1.5 px brand border and 4 px corners, pointer below; the brand marks lead the label. A picked place turns orange.
 - **Circles**: avatars (44 and 40 px), play button, location dot, radio buttons. Nothing else is round.
 - **Bottom sheet**: 8 px top corners, 40 × 4 grabber, black scrim at 35%.
 - **Toast**: navy at 94%, 6 px corners, white 14 / 20.
-- **Source line**: "출처" in 500, then plain text, 12 px `--src`, directly under the claim it backs (career lines, kit ingredients).
-- **Meal kit** (not on the board): the place page card and the Home pick use the booking card; the kit page uses the place page hero, chef card, menu rows, options and stepper; the order uses the booking done screen.
+- **Source line**: "출처" in 500, then plain text, 12 px `--src`, directly under the claim it backs (career lines).
+- **Table request half** `.sheet--ask`: the bottom sheet from 55% of the screen height down to the nav. Title "한 번에 자리 묻기", the condition chips, the places with their marks and a radio, and the primary button over a white fade.
 
 ## 5. Layout Principles
 
-Frame 393 × 852. 16 px side gutter everywhere. 28 px between sections, 12 px from a section title to its content. Bottom nav is 72 px plus the safe area, four tabs. The main action sits in a fixed bottom bar with 20 px padding. List rows have 8 px vertical padding and a divider that starts at 84 px. Sideways rows (kit tiles) run to the screen edge and keep the 16 px gutter as padding.
+Frame 393 × 852. 16 px side gutter everywhere. 28 px between sections, 12 px from a section title to its content. Bottom nav is 72 px plus the safe area, four tabs. The main action sits in a fixed bottom bar with 20 px padding. List rows have 8 px vertical padding and a divider that starts at 84 px. On the map screen the upper 55% belongs to the brands and the map, the rest to the table request; the pin card and the map controls sit just above the request half.
 
 ## 6. Depth & Elevation
 
@@ -81,7 +85,8 @@ A shadow means "floating over the map". Anything on a white page uses a border i
 Do
 - Copy text from the Figma frames word for word; new copy is short, plain and polite (해요체).
 - Put a source under every claim about a chef or an ingredient.
-- Recommend only from what the diner follows (chefs, kitchens), never from payment, and say why ("A 레스토랑을 따라가고 있어서 골랐어요").
+- Show who vouches for a place on the place itself: the brand's mark on its pin and its row.
+- Recommend only from what the diner follows (chefs, kitchens), never from payment.
 - Keep tap areas at least 44 px, even when the icon or text is smaller.
 - Keep KO and EN strings together in `public/js/i18n.js`.
 
@@ -90,8 +95,9 @@ Don't
 - Gradients, emoji, decorative icons, or a second accent color.
 - Notes about the design process on screen; they belong in this file, the README or code comments.
 - Middle dots or long dashes in copy.
+- Lines drawn between brands and places; they cross into a net. Matching marks carry the link.
 - Star ratings or review counts. Interviewees said delivery app ratings are inflated (INF-03, ENT-04).
-- Real people's or real restaurants' names on products or offers that do not exist. Kits sit only on the sample places.
+- Photos of real people, or real names on products or offers that do not exist. A brand shows as its mark, its name and what it is.
 
 ## 8. Responsive Behavior
 
@@ -104,4 +110,4 @@ Phones get the app full screen, with safe areas from `env()`. From 600 px the ph
 ## Known gaps
 
 - `--ink-4` and `--src` are about 3:1 against white, below the 4.5:1 that WCAG asks of small text. They come from the board and carry walk times and sources, so changing them is a team decision.
-- Places without a photo show a letter tile, which looks empty in the kit tiles.
+- Places without a photo (the sample lineage places) show a letter tile.

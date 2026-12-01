@@ -124,7 +124,8 @@ export function insetTop() {
 }
 
 // ---------------------------------------------------------------- list row (thumb 48)
-export function placeRow(p, { sub, right = '', radio = null, href = true, divider = true } = {}) {
+// marks: the brands the place belongs to, the same marks its map pin carries
+export function placeRow(p, { sub, right = '', radio = null, href = true, divider = true, marks = null } = {}) {
   const tag = href && radio == null ? `a href="/place/${p.id}" data-go="/place/${p.id}"` : `button type="button" data-row="${p.id}"`;
   const close = href && radio == null ? 'a' : 'button';
   const r = radio == null ? '' : ui(radio ? 'radio-on-28' : 'radio-off-28', 28, 28, 'row-radio') + (radio ? ui('check-white-14', 14, 14, 'row-check') : '');
@@ -132,7 +133,7 @@ export function placeRow(p, { sub, right = '', radio = null, href = true, divide
     ${thumb(p)}
     <span class="row-text">
       <span class="row-name">${esc(L(p.name))}</span>
-      <span class="row-sub"><span class="row-sub-text">${esc(sub ?? videoSub(p, { compact: true }))}</span>${right ? `<span class="row-walk">${esc(right)}</span>` : ''}</span>
+      <span class="row-sub"><span class="row-sub-text">${marks?.length ? `<span class="marks marks--sm">${marks.map((m) => `<span class="mark">${esc(m)}</span>`).join('')}</span>` : ''}${esc(sub ?? videoSub(p, { compact: true }))}</span>${right ? `<span class="row-walk">${esc(right)}</span>` : ''}</span>
     </span>
     ${r}
   </${close}>`;
