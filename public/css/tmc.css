@@ -554,9 +554,9 @@ body.wide .panel { display: block; flex: 0 1 680px; min-width: 420px; max-height
 /* brand cards in the map card, in place of the letter avatars: mark, name and who the brand is */
 .brand-row { position: absolute; top: 52px; left: 0; right: 0; display: flex; gap: 8px; overflow-x: auto; padding: 0 20px; scrollbar-width: none; }
 .brand-row::-webkit-scrollbar { display: none; }
-.brand-card { flex: none; display: flex; align-items: center; gap: 10px; width: 150px; height: 60px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-l); background: #fff; text-align: left; }
+.brand-card { flex: none; display: flex; align-items: center; gap: 10px; min-width: 150px; max-width: 220px; height: 60px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--r-l); background: #fff; text-align: left; }
 .brand-card.on { padding: 0 11.5px; border: 1.5px solid var(--brand); background: var(--brand-tint); }
-.brand-card--add { width: auto; padding-right: 16px; }
+.brand-card--add { min-width: 0; padding-right: 16px; }
 .brand-text { min-width: 0; display: flex; flex-direction: column; }
 .brand-name { font-size: 14px; line-height: 20px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand-sub { font-size: 11px; line-height: 16px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

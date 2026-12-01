@@ -79,7 +79,7 @@ export function explore(root) {
   // A brand card: the brand's mark (the same one its places carry), its name and who it is.
   const brandCard = (kind, x, on) => `<button type="button" class="brand-card${on ? ' on' : ''}" aria-pressed="${on}" data-${kind}="${x.id}">
       <span class="mark mark--lg">${face(x.icon, esc(kind === 'chef' ? L(x.initial) : x.initial))}</span>
-      <span class="brand-text"><span class="brand-name">${esc(L(x.name))}</span><span class="brand-sub">${esc(L(x.about))}</span></span>
+      <span class="brand-text"><span class="brand-name">${esc(L(kind === 'chef' && S.lang !== 'ko' ? x.short : x.name))}</span><span class="brand-sub">${esc(L(x.about))}</span></span>
     </button>`;
   const addCard = (kind) => `<button type="button" class="brand-card brand-card--add" data-add="${kind}">
       <span class="mark mark--lg mark--add" aria-hidden="true">+</span>
