@@ -1,7 +1,7 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Back">
 <g id="Ellipse" filter="url(#filter0_d_0_5)">
-<rect x="8" y="6" width="40" height="40" rx="8" fill="white"/>
+<rect x="8" y="6" width="40" height="40" rx="20" fill="white"/>
 </g>
 <g id="icon/back">
 <path id="Vector" d="M30.4 20.2L24.6 26L30.4 31.8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke="#1D2B42"/>

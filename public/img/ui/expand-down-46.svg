@@ -1,6 +1,6 @@
 <svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="62" height="62" viewBox="0 0 62 62" fill="none" xmlns="http://www.w3.org/2000/svg">
 <g id="Expand button" filter="url(#filter0_d_0_7)">
-<rect x="8" y="6" width="46" height="46" rx="8" fill="white"/>
+<rect x="8" y="6" width="46" height="46" rx="23" fill="white"/>
 <path id="Vector" d="M25 26L31 32L37 26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="#8A97A8"/>
 </g>
 <defs>

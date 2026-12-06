@@ -1,38 +1,108 @@
-// Screens Figma does not draw (home, bookings, me, search), built from the same components.
+// Home and chef management from Figma v9 (1261:63 홈, 1261:2 셰프 관리), and the screens Figma does not draw
+// (bookings, me, search), built from the same components.
 
-import { S, t, L, place, followedChefs, followedOrigins, placesForChef, placesForOrigin, videoPlaces, img, setLang } from '../store.js';
-import { esc, ui, $, $$ } from '../util.js';
-import { navBar, bindLinks, placeRow, lineageRow, walkText, avatar40, setChrome, syncInert, focusHeading } from '../ui.js';
+import { S, t, L, place, followedChefs, followedOrigins, placesForChef, placesForOrigin, videoPlaces, img, setLang, saveFollows } from '../store.js';
+import { esc, ui, $, $$, keepFocus } from '../util.js';
+import { navBar, bindLinks, placeRow, lineageRow, walkText, videoSub, avatar40, setChrome, syncInert, focusHeading } from '../ui.js';
 import { go, back } from '../router.js';
 import { glyph, face } from '../glyphs.js';
-import { summaryCard, bindStoreActions, bookingTime, cancelBookingFlow } from './book.js';
+import { summaryCard, storeActions, bindStoreActions, bookingTime, bookingClock, cancelBookingFlow } from './book.js';
 import { openAddSheet, showOriginOnMap } from './explore.js';
 
-function bookingCard(bk) {
-  const p = place(bk.placeId);
-  const src = img(p);
-  return `<a class="bk-card" href="/bookings" data-go="/bookings">
-    ${src ? `<span class="ans-thumb"><img src="${src}" alt=""></span>` : `<span class="ans-thumb thumb-none">${face(p.icon, esc(L(p.name).slice(0, 1)))}</span>`}
-    <span class="ans-text"><span class="ans-name">${esc(L(p.name))}</span><span class="ans-sub">${esc(bookingTime(bk))}, ${esc(S.lang === 'ko' ? `${bk.party}명` : `${bk.party} people`)}</span><span class="ans-yes">${esc(t('confirmed'))}</span></span>
-    ${ui('icon-chevron-20', 20, 20, 'pc-chev')}
-  </a>`;
-}
+const partyOf = (n) => (S.lang === 'ko' ? `${n}명` : `${n} ${n === 1 ? 'person' : 'people'}`);
 
-// ---------------------------------------------------------------- 홈
+// "편집 >" and "지도에서 보기 >" next to a section title
+const secLink = (label, href, tight = false) => `<a class="home-link${tight ? ' home-link--tight' : ''}" href="${href}" data-go="${href}">${esc(label)}${ui('icon-chevron-16', 16)}</a>`;
+
+// ---------------------------------------------------------------- 홈 (Figma 1261:63)
 export function home(root) {
   setChrome();
-  const near = videoPlaces().filter((p) => p.videos.some((v) => S.follows.chefs.includes(v.chef))).sort((a, b) => a.walk - b.walk);
+  const bk = S.booking;
+  const chefs = followedChefs();
+  const followed = new Set(S.follows.chefs);
+  const visited = videoPlaces().filter((p) => p.id !== bk?.placeId && p.videos.some((v) => followed.has(v.chef)));
   const origins = followedOrigins().filter((o) => placesForOrigin(o.id).length);
+  const bp = bk && place(bk.placeId);
+  const bsrc = bp && img(bp);
   root.innerHTML = `<div class="scr scr-tab">
-    <div class="page">
-      <header class="page-head"><h1 class="page-title">${esc(t('homeTitle'))}</h1><p class="page-sub">${esc(t('homeSub', { name: S.lang === 'ko' ? '선혁' : 'Seonhyeok' }))}</p></header>
-      ${S.booking ? `<section class="sec"><h2 class="sec-title">${esc(t('todayBooking'))}</h2>${bookingCard(S.booking)}</section>` : ''}
-      <section class="sec"><h2 class="sec-title">${esc(t('nearbyVideo'))}</h2><div class="rows">${near.map((p) => placeRow(p, { right: walkText(p) })).join('')}</div></section>
-      ${origins.map((o) => `<section class="sec"><div class="sec-head"><h2 class="sec-title">${esc(t('originPlaces', { origin: L(o.name) }))}</h2><a class="sec-link" href="/origin/${o.id}" data-go="/origin/${o.id}">${esc(t('seeOnMap'))}</a></div><div class="rows">${placesForOrigin(o.id).sort((a, b) => a.walk - b.walk).slice(0, 3).map(lineageRow).join('')}</div></section>`).join('')}
+    <div class="page page--home">
+      <header class="home-head">${ui('tmc-icon-28', 28)}<h1 class="home-brand">TrustMyChef</h1></header>
+      ${bk ? `<section class="bk-hero">
+        <a class="bk-hero-main" href="/bookings" data-go="/bookings">
+          <span class="bk-hero-text"><span class="bk-label">${esc(t('homeBooked'))}</span><span class="bk-name">${esc(L(bp.name))}</span><span class="bk-when">${esc(t('arriveBy', { time: bookingClock(bk), party: partyOf(bk.party) }))}</span></span>
+          ${bsrc ? `<span class="bk-photo"><img src="${bsrc}" alt=""></span>` : `<span class="bk-photo thumb-none">${face(bp.icon, esc(L(bp.name).slice(0, 1)))}</span>`}
+        </a>
+        ${storeActions(bp)}
+      </section>` : ''}
+      ${chefs.length ? `<section class="home-sec">
+        <div class="home-sec-head"><h2 class="home-title">${esc(t('myChefs'))}</h2>${secLink(t('edit'), '/chefs')}</div>
+        <div class="mychefs">${chefs.map((c) => `<button type="button" class="mychef" data-chef="${c.id}"><span class="mychef-c">${face(c.icon, esc(L(c.initial)))}</span><span class="mychef-n">${esc(L(S.lang === 'ko' ? c.name : c.short))}</span></button>`).join('')}</div>
+      </section>` : ''}
+      ${visited.length ? `<section class="home-sec">
+        <div class="home-sec-head"><h2 class="home-title">${esc(t('whereChefsAte'))}</h2><button type="button" class="home-link" id="see-all">${esc(t('seeAll'))}${ui('icon-chevron-16', 16)}</button></div>
+        <div class="vrow-wrap"><div class="vrow">${visited.map(videoCard).join('')}</div></div>
+      </section>` : ''}
+      ${origins.map((o) => `<section class="home-sec home-sec--origin">
+        <div class="home-sec-head home-sec-head--origin"><h2 class="home-title home-title--origin">${esc(t('originPlaces', { origin: L(o.name) }))}</h2>${secLink(t('seeOnMap'), `/origin/${o.id}`, true)}</div>
+        <div class="lrows">${placesForOrigin(o.id).sort((a, b) => a.walk - b.walk).slice(0, 3).map(lineageRow).join('')}</div>
+      </section>`).join('')}
     </div>
     ${navBar('home')}
   </div>`;
   bindLinks(root);
+  bindStoreActions(root);
+  $('.scr', root).addEventListener('click', (e) => {
+    const c = e.target.closest('[data-chef]');
+    if (c) { Object.assign(S.explore, { mode: 'video', chefs: new Set([c.dataset.chef]), focus: null, view: 'map', collapsed: false }); go('/'); return; }
+    // 전체 보기: the places from every chef you follow, as the map's list
+    if (e.target.closest('#see-all')) { Object.assign(S.explore, { mode: 'video', chefs: new Set(S.follows.chefs), focus: null, view: 'list', collapsed: false }); go('/'); }
+  });
+  return null;
+}
+
+// a horizontal video card: the still with a play mark, the place, who recommended it
+function videoCard(p) {
+  const src = img(p);
+  return `<a class="vcard" href="/place/${p.id}" data-go="/place/${p.id}">
+    <span class="vcard-still">${src ? `<img src="${src}" alt="" loading="lazy">` : ''}<span class="vcard-play" aria-hidden="true">${ui('icon-play', 12, 12, 'vcard-play-i')}</span></span>
+    <span class="vcard-title">${esc(L(p.name))}</span>
+    <span class="vcard-sub">${esc(videoSub(p))}</span>
+  </a>`;
+}
+
+// ---------------------------------------------------------------- 셰프 관리 (Figma 1261:2)
+export function chefs(root) {
+  setChrome();
+  root.innerHTML = `<div class="scr scr-chefs">
+    <header class="chefs-head">
+      <button type="button" class="head-back" id="back" aria-label="${esc(t('back'))}">${ui('icon-back-22', 22)}</button>
+      <h1 class="chefs-title">${esc(t('myChefs'))}</h1>
+    </header>
+    <div class="page page--chefs" id="list"></div>
+  </div>`;
+  function paint() {
+    $('#list', root).innerHTML = `${followedChefs().map((c) => `<div class="chef-row">
+        <span class="mychef-c">${face(c.icon, esc(L(c.initial)))}</span>
+        <span class="chef-row-n">${esc(L(c.name))}</span>
+        <button type="button" class="btn-sm" data-remove="${c.id}" aria-label="${esc(`${t('remove')}: ${L(c.name)}`)}">${esc(t('remove'))}</button>
+      </div>`).join('')}
+      <button type="button" class="btn-add" data-add="chef">${esc(t('addChefBtn'))}</button>`;
+  }
+  root.addEventListener('click', (e) => {
+    if (e.target.closest('#back')) { back('/home'); return; }
+    const r = e.target.closest('[data-remove]');
+    if (r) {
+      const id = r.dataset.remove;
+      S.follows.chefs = S.follows.chefs.filter((x) => x !== id);
+      S.explore.chefs.delete(id);
+      saveFollows();
+      // the next row's 삭제 takes the keyboard, or the add button after the last one
+      keepFocus(root, paint, () => $('[data-remove]', root) || $('[data-add]', root));
+      return;
+    }
+    if (e.target.closest('[data-add]')) openAddSheet('chef', () => keepFocus(root, paint));
+  });
+  paint();
   return null;
 }
 
@@ -86,7 +156,7 @@ export function me(root) {
         <h2 class="sec-title">${esc(t('forOwners'))}</h2>
         <div class="rows">
           <a class="row row--div" href="/owner" data-go="/owner"><span class="thumb thumb-icon">${ui('tmc-icon-28', 28)}</span><span class="row-text"><span class="row-name">${esc(t('ownerDmRow'))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('ownerDmSub'))}</span></span></span>${ui('icon-chevron-20', 20, 20, 'row-chev')}</a>
-          <a class="row" href="/owner/profile" data-go="/owner/profile"><span class="thumb thumb-icon"><span class="avatar44 avatar44--sm">${glyph('toque')}</span></span><span class="row-text"><span class="row-name">${esc(t('ownerCareerRow'))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('ownerCareerSub'))}</span></span></span>${ui('icon-chevron-20', 20, 20, 'row-chev')}</a>
+          <a class="row" href="/owner/profile" data-go="/owner/profile"><span class="thumb thumb-icon"><span class="avatar44 avatar44--sm">${esc(t('songInitial'))}</span></span><span class="row-text"><span class="row-name">${esc(t('ownerCareerRow'))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('ownerCareerSub'))}</span></span></span>${ui('icon-chevron-20', 20, 20, 'row-chev')}</a>
         </div>
       </section>
       <section class="sec">
@@ -132,13 +202,13 @@ export function search(root) {
       return `<section class="sec"><h2 class="sec-title">${esc(t('tryWords'))}</h2><div class="opts opts--wrap">${words.map((w) => `<button type="button" class="opt" data-q="${esc(w)}">${esc(w)}</button>`).join('')}</div></section>`;
     }
     const has = (o) => o && Object.values(o).some((v) => String(v).toLowerCase().includes(s));
-    const chefs = followedChefs().filter((c) => has(c.name) || has(c.short));
-    const origins = followedOrigins().filter((o) => has(o.name));
+    const fChefs = followedChefs().filter((c) => has(c.name) || has(c.short));
+    const fOrigins = followedOrigins().filter((o) => has(o.name));
     const places = S.data.places.filter((p) => has(p.name) || has(p.pin) || has(p.kind) || has(p.chef?.name) || p.menu.some((m) => has(m.name)));
-    if (!chefs.length && !origins.length && !places.length) return `<p class="empty">${esc(t('nothing'))}</p>`;
+    if (!fChefs.length && !fOrigins.length && !places.length) return `<p class="empty">${esc(t('nothing'))}</p>`;
     let html = '';
-    if (chefs.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_chefs'))}</h2><div class="rows">${chefs.map((c) => `<button type="button" class="row row--div" data-chef="${c.id}"><span class="thumb thumb-icon"><span class="avatar44">${face(c.icon, esc(L(c.initial)))}</span></span><span class="row-text"><span class="row-name">${esc(L(c.name))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('chefCount', { n: placesForChef(c.id).length }))}</span></span></span></button>`).join('')}</div></section>`;
-    if (origins.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_origins'))}</h2><div class="rows">${origins.map((o) => `<button type="button" class="row row--div" data-origin="${o.id}"><span class="thumb thumb-icon"><span class="avatar44">${face(o.icon, esc(o.initial))}</span></span><span class="row-text"><span class="row-name">${esc(L(o.name))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('originCount', { n: placesForOrigin(o.id).length }))}</span></span></span></button>`).join('')}</div></section>`;
+    if (fChefs.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_chefs'))}</h2><div class="rows">${fChefs.map((c) => `<button type="button" class="row row--div" data-chef="${c.id}"><span class="thumb thumb-icon"><span class="avatar44">${face(c.icon, esc(L(c.initial)))}</span></span><span class="row-text"><span class="row-name">${esc(L(c.name))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('chefCount', { n: placesForChef(c.id).length }))}</span></span></span></button>`).join('')}</div></section>`;
+    if (fOrigins.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_origins'))}</h2><div class="rows">${fOrigins.map((o) => `<button type="button" class="row row--div" data-origin="${o.id}"><span class="thumb thumb-icon"><span class="avatar44">${face(o.icon, esc(o.initial))}</span></span><span class="row-text"><span class="row-name">${esc(L(o.name))}</span><span class="row-sub"><span class="row-sub-text">${esc(t('originCount', { n: placesForOrigin(o.id).length }))}</span></span></span></button>`).join('')}</div></section>`;
     if (places.length) html += `<section class="sec"><h2 class="sec-title">${esc(t('g_places'))}</h2><div class="rows">${places.map((p) => placeRow(p, { right: walkText(p) })).join('')}</div></section>`;
     return html;
   }
@@ -158,4 +228,3 @@ export function search(root) {
   setTimeout(() => q.focus({ preventScroll: true }), 60);
   return null;
 }
-

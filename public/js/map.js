@@ -8,14 +8,19 @@ import { face } from './glyphs.js';
 const TILE = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const STATIC = { src: '/img/ui/map-guyeong-z17.png', w: 393, h: 852, ox: 295, oy: 350 };
 
-// A pin carries the marks of the brands it belongs to (the chefs or kitchens picked above the map),
-// the same marks as on their brand cards, so the map shows who vouches for each place without lines.
+// A pin (Figma v9): the pictogram of who recommended the place, then the dish (or, for a chef's own place, the
+// kind of place). Two recommenders overlap, the first in front with a white ring; more than two add "+1".
+// state: base, view (orange, pictogram turned white; big = the larger video pin of 1258:331), fill (picked
+// in booking: a check instead of the pictogram), wait (55%) and none (30%).
 export function pinHtml(p) {
   const st = p.state || 'base';
   let lead = '';
-  if (p.marks?.length) lead = `<span class="marks">${p.marks.map((m) => `<span class="mark">${face(m.icon, esc(m.letter))}</span>`).join('')}</span>`;
-  else if (st === 'fill') lead = '<span class="pin-check"><img src="/img/ui/pin-check-bg-18.svg" width="18" height="18" alt=""><img class="pin-check-mark" src="/img/ui/pin-check-11.svg" width="11" height="11" alt=""></span>';
-  return `<div class="pin pin--${st}${p.marks?.length ? ' pin--marked' : ''}" data-pin="${esc(p.id)}"><span class="pin-pill">${lead}<span class="pin-label">${esc(p.label)}</span></span><span class="pin-tip"></span></div>`;
+  if (st === 'fill') lead = '<span class="pin-check"><img src="/img/ui/pin-check-bg-18.svg" width="18" height="18" alt=""><img class="pin-check-mark" src="/img/ui/pin-check-11.svg" width="11" height="11" alt=""></span>';
+  else if (p.marks?.length) {
+    const more = p.marks.length - 2;
+    lead = `<span class="marks">${p.marks.slice(0, 2).map((m) => `<span class="mark">${face(m.icon, esc(m.letter))}</span>`).join('')}</span>${more > 0 ? `<span class="marks-more">+${more}</span>` : ''}`;
+  }
+  return `<div class="pin pin--${st}${p.big && st === 'view' ? ' pin--big' : ''}" data-pin="${esc(p.id)}"><span class="pin-pill">${lead}<span class="pin-label">${esc(p.label)}</span></span><span class="pin-tip"></span></div>`;
 }
 
 const Z = { base: 0, wait: 0, none: -10, view: 400, fill: 300 };

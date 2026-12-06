@@ -50,18 +50,18 @@ export function walkText(p, range = 'walk') {
   return t('walk', { n: p.walk });
 }
 
-// "백종원 영상 속 닭칼국수" / "Kalguksu in Paik's video". compact = first chef only (lists with a walk column)
-export function videoSub(p, { compact = false } = {}) {
+// Who recommended a place, the same on every card and list (Figma v9 rule): one chef "백종원 영상 속 닭칼국수",
+// two "백종원, 성시경 영상 속 닭칼국수", three or more "백종원 외 2명 영상 속 닭칼국수". A chef's place: "A 레스토랑 출신 셰프".
+export function videoSub(p) {
   if (!p.videos) {
     const o = chefOf(p)?.entries?.[0]?.org;
     return o ? t('fromOriginChef', { origin: L(origin(o)?.name) }) : L(p.kind);
   }
-  const names = p.videos.map((v) => chef(v.chef)).filter(Boolean);
-  const list = compact ? names.slice(0, 1) : names;
-  if (S.lang === 'ko') return t('inVideo', { who: list.map((c) => L(c.name)).join(', '), dish: L(p.pin) });
-  const who = list.map((c) => L(c.short));
-  const whoText = who.length > 1 ? `${who.slice(0, -1).join(', ')}'s and ${who.at(-1)}` : who[0];
-  return t(who.length > 1 ? 'inVideos' : 'inVideo', { who: whoText, dish: L(p.pin) });
+  const who = [...new Set(p.videos.map((v) => v.chef))].map(chef).filter(Boolean).map((c) => L(S.lang === 'ko' ? c.name : c.short));
+  const dish = L(p.pin);
+  if (who.length >= 3) return t('inVideosMore', { who: who[0], n: who.length - 1, dish });
+  if (S.lang === 'ko') return t('inVideo', { who: who.join(', '), dish });
+  return who.length === 2 ? t('inVideos', { who: `${who[0]}'s and ${who[1]}`, dish }) : t('inVideo', { who: who[0], dish });
 }
 
 export const price = (n) => t('won', { n: comma(n) });
@@ -91,8 +91,9 @@ export function chefBlock(c, { link = true } = {}) {
     const text = i === 0 && c.line ? L(c.line) : entryLine(e);
     return `<p class="chef-line">${esc(text)}</p><p class="chef-src"><b>${esc(t('source'))}</b>  ${esc(t('src_' + (e.source || 'naver')))}</p>`;
   }).join('');
+  // a place's own chef shows the initial, as Figma v9 draws 송 셰프 (1258:906); pictograms are for the chefs you follow
   return `<div class="chef-card">
-    <span class="avatar44">${glyph('toque')}</span>
+    <span class="avatar44">${esc(L(c.initial))}</span>
     <div class="chef-info">
       <p class="chef-name">${esc(L(c.name))}</p>
       ${chip}
@@ -101,19 +102,24 @@ export function chefBlock(c, { link = true } = {}) {
   </div>`;
 }
 
-// Row for a place by an alumnus: career line plus where the claim comes from.
+// Row for a place by an alumnus (Figma v9 1261:63): the photo, or the kitchen's pictogram on a light orange tile;
+// the place and its walk; "윤 셰프, A 레스토랑에서 4년, 파스타 파트 출신"; and a short source line.
 export function lineageRow(p) {
   const c = chefOf(p);
   const e = c.entries[0];
   const line = c.line ? L(c.line) : entryLine(e);
+  const src = img(p);
+  const kitchen = e?.org ? origin(e.org) : null;
+  const tile = src
+    ? `<span class="lrow-tile"><img src="${src}" alt="" loading="lazy"></span>`
+    : `<span class="lrow-tile thumb-none" aria-hidden="true">${face(kitchen?.icon || p.icon, esc(L(p.name).slice(0, 1)))}</span>`;
   return `<a class="lrow" href="/place/${p.id}" data-go="/place/${p.id}">
-    ${thumb(p)}
+    ${tile}
     <span class="lrow-text">
-      <span class="row-name">${esc(L(p.name))}</span>
+      <span class="lrow-top"><span class="lrow-name">${esc(L(p.name))}</span><span class="lrow-walk">${esc(walkText(p))}</span></span>
       <span class="lrow-line">${esc(L(c.name))}, ${esc(line)}</span>
-      <span class="lrow-src"><b>${esc(t('source'))}</b>  ${esc(t('src_' + (e.source || 'naver')))}</span>
+      <span class="lrow-src">${esc(t('source'))}  ${esc(t('srcShort_' + (e.source || 'naver')))}</span>
     </span>
-    <span class="row-walk">${esc(walkText(p))}</span>
   </a>`;
 }
 
@@ -128,9 +134,8 @@ export function insetTop() {
   return probe.offsetHeight || 0;
 }
 
-// ---------------------------------------------------------------- list row (thumb 48)
-// marks: the brands the place belongs to, the same marks its map pin carries
-export function placeRow(p, { sub, right = '', radio = null, href = true, divider = true, marks = null } = {}) {
+// ---------------------------------------------------------------- list row (thumb 48, Figma v9 1258:993)
+export function placeRow(p, { sub, right = '', radio = null, href = true, divider = true } = {}) {
   const tag = href && radio == null ? `a href="/place/${p.id}" data-go="/place/${p.id}"` : `button type="button" data-row="${p.id}"`;
   const close = href && radio == null ? 'a' : 'button';
   const r = radio == null ? '' : ui(radio ? 'radio-on-28' : 'radio-off-28', 28, 28, 'row-radio') + (radio ? ui('check-white-14', 14, 14, 'row-check') : '');
@@ -138,7 +143,7 @@ export function placeRow(p, { sub, right = '', radio = null, href = true, divide
     ${thumb(p)}
     <span class="row-text">
       <span class="row-name">${esc(L(p.name))}</span>
-      <span class="row-sub"><span class="row-sub-text">${marks?.length ? `<span class="marks marks--sm">${marks.map((m) => `<span class="mark">${face(m.icon, esc(m.letter))}</span>`).join('')}</span>` : ''}${esc(sub ?? videoSub(p, { compact: true }))}</span>${right ? `<span class="row-walk">${esc(right)}</span>` : ''}</span>
+      <span class="row-sub"><span class="row-sub-text">${esc(sub ?? videoSub(p))}</span>${right ? `<span class="row-walk">${esc(right)}</span>` : ''}</span>
     </span>
     ${r}
   </${close}>`;

@@ -3,13 +3,14 @@ import { esc } from './util.js';
 import { route, initRouter, render } from './router.js';
 import { explore, showOriginOnMap } from './screens/explore.js';
 import { placePage } from './screens/place.js';
-import { bookWait, bookDone } from './screens/book.js';
-import { home, bookings, me, search } from './screens/tabs.js';
+import { bookWhen, bookChoose, bookWait, bookDone } from './screens/book.js';
+import { home, chefs, bookings, me, search } from './screens/tabs.js';
 import { ownerDm, ownerProfile } from './screens/owner.js';
 import { initPanel } from './panel.js';
 
 route(/^\/$/, explore);
 route(/^\/home$/, home);
+route(/^\/chefs$/, chefs);
 route(/^\/bookings$/, bookings);
 route(/^\/me$/, me);
 route(/^\/search$/, search);
@@ -20,12 +21,9 @@ route(/^\/origin\/([\w-]+)$/, (root, id) => {
   history.replaceState(history.state, '', '/');
   return explore(root);
 });
-// Booking starts on the map: /book opens the conditions over it, and places are picked in its lower half.
-route(/^\/book(\/choose)?$/, (root, choose) => {
-  if (!choose) S.book.openWhen = true;
-  history.replaceState(history.state, '', '/');
-  return explore(root);
-});
+// Booking (Figma v9): its own screens, from the map's 예약하기 button.
+route(/^\/book$/, bookWhen);
+route(/^\/book\/choose$/, bookChoose);
 route(/^\/book\/wait$/, bookWait);
 route(/^\/book\/done$/, bookDone);
 route(/^\/owner$/, ownerDm);
@@ -61,11 +59,11 @@ async function boot() {
   else WIDE.addEventListener('change', () => { if (WIDE.matches && !document.querySelector('#panel .panel-in')) initPanel(); }, { once: true });
 }
 
-// The sideways strips (brand cards, conditions, options) hide their scrollbars, so with a mouse the wheel moves
+// The sideways strips (chef circles, conditions, options) hide their scrollbars, so with a mouse the wheel moves
 // them sideways; at either end the wheel scrolls the page as usual. Trackpads already scroll sideways.
 document.addEventListener('wheel', (e) => {
   if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-  const strip = e.target.closest?.('.brand-row, .cond, .opts, .av-row');
+  const strip = e.target.closest?.('.cond, .opts, .av-row');
   if (!strip || strip.scrollWidth <= strip.clientWidth + 1) return;
   const end = strip.scrollWidth - strip.clientWidth - 1;
   if ((e.deltaY < 0 && strip.scrollLeft <= 0) || (e.deltaY > 0 && strip.scrollLeft >= end)) return;

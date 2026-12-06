@@ -108,21 +108,17 @@ export function visiblePlaces() {
   return out;
 }
 
-// The brands a place is shown under right now (at most two): the picked chefs whose videos it was in,
-// or the picked kitchens its chef came from; else its own first chef or kitchen.
+// The pictograms a place's pin carries (Figma v9): every chef whose video it was in, or the kitchens its chef
+// came from, the ones picked on the map first. A pin shows two and counts the rest ("+1").
 export function brandsOf(p) {
   const ex = S.explore;
   const asChef = (id) => { const c = chef(id); return c && { kind: 'chef', id: c.id, letter: L(c.initial), icon: c.icon, item: c }; };
   const asOrigin = (id) => { const o = origin(id); return o && { kind: 'origin', id: o.id, letter: o.initial, icon: o.icon, item: o }; };
-  const vids = (p.videos || []).map((v) => v.chef);
-  const os = originsOf(p);
-  let out = [];
-  if (ex.mode === 'video') out = vids.filter((id) => ex.chefs.has(id)).map(asChef);
-  else out = os.filter((id) => ex.origins.has(id)).map(asOrigin);
-  if (!out.length) out = [vids.length ? asChef(vids[0]) : asOrigin(os[0])];
-  return out.filter(Boolean).slice(0, 2);
+  const pickedFirst = (ids, picked) => [...ids.filter((id) => picked.has(id)), ...ids.filter((id) => !picked.has(id))];
+  const vids = [...new Set((p.videos || []).map((v) => v.chef))];
+  const out = vids.length ? pickedFirst(vids, ex.chefs).map(asChef) : pickedFirst(originsOf(p), ex.origins).map(asOrigin);
+  return out.filter(Boolean);
 }
-export const brandOf = (p) => brandsOf(p)[0] || null;
 
 export const img = (p, size = 480) => {
   if (!p.img) return null;

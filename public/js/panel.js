@@ -11,7 +11,7 @@ import { resetOwnerCopy } from './screens/owner.js';
 const STEP_PATH = {
   map: '/', 'map-pin': '/', origin: '/', 'origin-a': '/', 'origin-pin': '/',
   'place-video': '/place/eonyang-dak-kalguksu', 'place-song': '/place/bistro-song',
-  'book-when': '/', 'book-one': '/', 'book-three': '/', 'book-wait': '/book/wait', 'book-pick': '/book/wait', 'book-done': '/book/done',
+  'book-when': '/book', 'book-one': '/book/choose', 'book-three': '/book/choose', 'book-wait': '/book/wait', 'book-pick': '/book/wait', 'book-done': '/book/done',
   'owner-dm': '/owner', 'owner-dm-yes': '/owner', 'owner-profile': '/owner/profile', 'origin-map': '/',
 };
 

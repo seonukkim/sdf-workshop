@@ -6,7 +6,6 @@ import { esc, ui, toast, $, ga, keepFocus } from '../util.js';
 import { bindLinks, chefBlock, lineageRow, setChrome } from '../ui.js';
 import { back } from '../router.js';
 import { whenLabel } from './book.js';
-import { glyph } from '../glyphs.js';
 
 const OWNER_ID = 'bistro-song';
 const later = [];
@@ -124,7 +123,7 @@ export function ownerProfile(root) {
       <p class="career-intro">${esc(t('careerIntro'))}</p>
       <section class="sec">
         <h2 class="sec-title">${esc(t('chef'))}</h2>
-        <div class="owner-who"><span class="avatar44">${glyph('toque')}</span><span class="owner-who-t"><b>${esc(L(c.name))}</b><span>${esc(store)}</span></span></div>
+        <div class="owner-who"><span class="avatar44">${esc(L(c.initial))}</span><span class="owner-who-t"><b>${esc(L(c.name))}</b><span>${esc(store)}</span></span></div>
       </section>
       <section class="sec">
         <div class="sec-head"><h2 class="sec-title">${esc(t('career'))}</h2><span class="list-count list-count--muted" id="n"></span></div>
@@ -166,7 +165,7 @@ export function ownerProfile(root) {
       : t('lineageAlready', { n: others.length, store });
     return `<div class="sec-head"><h2 class="sec-title">${esc(t('lineageTitle', { origin: name }))}</h2><a class="sec-link" href="/origin/${o}" data-go="/origin/${o}">${esc(t('seeOnMap'))}</a></div>
       <p class="page-sub page-sub--tight">${esc(text)}</p>
-      <div class="rows">${others.map(lineageRow).join('')}</div>`;
+      <div class="lrows">${others.map(lineageRow).join('')}</div>`;
   }
   function paintAll() {
     $('#entries', root).innerHTML = rows.map(entryHtml).join('');
