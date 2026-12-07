@@ -8,6 +8,8 @@ The final prototype, built from the Figma page **Final UI revision**, section **
 
 **v9 (team, 2026-12-06).** The site follows the v9 frames; from the version before it keeps only the chef and kitchen drawings. The chefs and kitchens you follow sit in a row of circles over the map (a pot for 백종원, a microphone for 성시경, a wine glass for Restaurant A, a loaf for Bakery F, which stands in for a famous bakery brand). Every place a picked one vouches for gets a pin with the same drawing, two overlapping when two chefs recommended it. No lines are drawn. The floating 예약하기 button starts booking on its own screens: conditions, pick up to three nearby places, the answers coming in, booked, and the case where nobody has a table. Home shows today's booking, 내 셰프 (편집 opens 셰프 관리), the places from your chefs' videos and the places by chefs from the kitchens you follow. Meal kits stay out: the service is recommendation through chefs and booking.
 
+**Pass (team, 2026-12-08, frames 패스 A to D and 알림).** Following five chefs is free. Adding a sixth opens the pass sheet: ₩3,000 a month for unlimited chefs and updates sent by the chefs themselves, to followers first. Chef Song writes an update for his 86 followers (a photo and a few lines), a follower's lock screen gets the notification, and the update opens full screen with 예약 요청, which starts booking with his bistro already picked. Home lists 송 셰프 in 내 셰프 and his update under 셰프 소식. Owners pay nothing for updates and get no share of the pass. In the prototype nothing is charged (starting the pass says so) and nothing is sent: the pass is a flag in the browser and the update stays on the device.
+
 ## Screens
 
 | Path | Screen | Figma frame (KO / EN) |
@@ -18,9 +20,14 @@ The final prototype, built from the Figma page **Final UI revision**, section **
 | `/book/choose` | 2 and 3 pick up to three nearby places | 1258:993, 1258:1085 / 1258:2713, 1258:2805 |
 | `/book/wait` | 4 replies coming in, 5 pick one, 7 nobody has a table (other places nearby) | 1258:1187, 1258:1249, 1347:1621 / 1258:2907, 1258:2969, 1347:1757 |
 | `/book/done` | 6 booked | 1258:1310 / 1258:3030 |
-| `/home` | Home | 1261:63 / 1261:241 |
-| `/chefs` | 셰프 관리 (from 편집 on Home) | 1261:2 / 1261:180 |
+| `/` with five chefs, 셰프 추가 | 패스 A: the pass sheet over the map (also from 셰프 관리 and the Me tab) | 1435:2 / 1477:300 |
+| `/home` | Home with 셰프 소식 (패스 D) | 1464:2 / 1479:175 (before the pass 1261:63 / 1261:241) |
+| `/news/:id` | 패스 B: one chef update, full screen, with 예약 요청 | 1461:14 / 1477:2 |
+| `/news` | All chef updates (전체 보기 under 셰프 소식) | named in 1464:2, not drawn |
+| `/chefs` | 셰프 관리 (from 편집 on Home), with 송 셰프 after the video chefs | 1261:2 / 1261:180 |
 | `/owner` | Owner gets the request in DM | 1258:1772 / 1258:3492 |
+| `/owner/news` | 패스 C: the owner writes an update for his followers (Me tab, 소식 보내기) | 1436:66 / 1477:32 |
+| `/alert` | 패스 알림: the update on a follower's lock screen, after 보내기 | 1464:186 / 1477:59 |
 | `/owner/profile` | Owner writes his career, sees the guest view and the other places from the same kitchen | not in v9 |
 | `/origin/:id` | Opens the map with one kitchen's places pinned (for example `/origin/a`). The "From Restaurant A" chip, the Me tab, search and 지도에서 보기 on Home lead here | not in v9 |
 | `/bookings`, `/me`, `/search` | Tabs and search | not in v9 |
@@ -38,7 +45,8 @@ Corners follow the computed values in the v9 note "라운드 값": pills are hal
 ## What is real and what is an example
 
 - **Real:** the six Guyeong-ri restaurants (names, addresses, coordinates, photos from the HeXA Ulsan Info catalog) and the map (OpenStreetMap tiles, zoom 17, the same view as the Figma frames).
-- **Examples:** which chef's video a place appeared in and the timestamps, menus and prices, every Restaurant A, B and C place and both Bakery F places, the owner replies and their timing, DMs and AI calls. Nothing is sent to a restaurant and nothing is paid. The Me tab says this in the app.
+- **Examples:** which chef's video a place appeared in and the timestamps, menus and prices, every Restaurant A, B and C place and both Bakery F places, the owner replies and their timing, DMs and AI calls, Chef Song's update and his 86 followers, and the pass. Nothing is sent to a restaurant and nothing is paid. The Me tab says this in the app.
+- **Lock screen:** the wallpaper is a gradient made for the site and the flashlight and camera marks are drawn for it; the Figma frame uses a phone wallpaper and system symbols. The date is today's date in Korea.
 
 ## Files
 
@@ -55,7 +63,7 @@ public/
   js/ui.js            shared parts: nav bar, rows, chef card, sheets
   js/glyphs.js        brand and food pictograms, drawn for the prototype (no faces of real people)
   js/panel.js         presenter panel
-  js/screens/         explore, place, book, tabs, owner
+  js/screens/         explore, place, book, tabs, owner, pass (the pass sheet, chef updates, the lock screen)
   data/tmc.json       places, chefs, kitchens, menus, scripted replies
   img/ui/             icons exported from Figma
   img/p/, img/store/, img/persona/
@@ -78,4 +86,4 @@ npx wrangler@4 deploy
 
 Local preview: `npx wrangler@4 dev` (needs `.dev.vars` with `RESULTS_KEY=...` for the results page). Any static server that serves `public/` and falls back to `index.html` for unknown paths also works for the app itself.
 
-Credits: map data © OpenStreetMap contributors. Font Noto Sans KR (OFL). Persona photos and the bistro photo come from the team's Figma file.
+Credits: map data © OpenStreetMap contributors. Font Noto Sans KR (OFL). Persona photos and the bistro photo (also cropped to the dish for Chef Song's update, from its 1536 px original) come from the team's Figma file.

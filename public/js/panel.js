@@ -1,7 +1,7 @@
 // Presenter view on wide screens: the persona next to the phone, with the screens of each scene.
 // Persona copy comes from personas.js (Figma "Persona × UI | 11/24").
 
-import { S, t, L, setLang, resetDemo, onChange } from './store.js';
+import { S, t, L, setLang, resetDemo, onChange, saveFollows, savePass, FREE_CHEFS } from './store.js';
 import { esc, ui, $ } from './util.js';
 import { go } from './router.js';
 import { PERSONAS } from './personas.js';
@@ -13,6 +13,7 @@ const STEP_PATH = {
   'place-video': '/place/eonyang-dak-kalguksu', 'place-song': '/place/bistro-song',
   'book-when': '/book', 'book-one': '/book/choose', 'book-three': '/book/choose', 'book-wait': '/book/wait', 'book-pick': '/book/wait', 'book-done': '/book/done',
   'owner-dm': '/owner', 'owner-dm-yes': '/owner', 'owner-profile': '/owner/profile', 'origin-map': '/',
+  'home-news': '/home', news: '/news/song-autumn', 'pass-offer': '/', 'owner-news': '/owner/news', alert: '/alert',
 };
 
 let who = 'seonhyeok';
@@ -37,6 +38,22 @@ export function jump(step) {
     case 'owner-dm-yes': S.owner.dm = 'nudge'; go('/owner'); break;
     case 'owner-profile': resetOwnerCopy(); go('/owner/profile'); break;
     case 'origin-map': explore('origin', { origins: ['a'] }); go('/'); break;
+    // the pass (Figma v9 패스 frames)
+    case 'home-news': S.sent = null; go('/home'); break;
+    case 'news': S.sent = null; go('/news/song-autumn'); break;
+    case 'pass-offer': {
+      // 패스 A: five chefs followed (이연복 added), no pass yet, then 셰프 추가 on the map
+      S.follows.chefs = ['baek', 'sung', 'jung', 'ahn', 'lee'].slice(0, FREE_CHEFS);
+      saveFollows();
+      S.pass = false;
+      savePass();
+      explore('video');
+      go('/');
+      document.querySelector('#app [data-add="chef"]')?.click();
+      break;
+    }
+    case 'owner-news': S.sent = null; go('/owner/news'); break;
+    case 'alert': go('/alert'); break;
     default: break;
   }
   paintActive();
@@ -66,7 +83,7 @@ function personaHtml(p) {
 
   const scenes = p.scenes.map((s) => `<article class="scene">
       <h4 class="scene-title">${esc(L(s.title))}</h4>
-      <p class="scene-pains">${esc(L(s.pains))}</p>
+      ${s.pains ? `<p class="scene-pains">${esc(L(s.pains))}</p>` : ''}
       <p class="scene-text">${esc(L(s.text))}${s.board ? ` <span class="p-tag p-tag--board">${esc(L(s.board))}</span>` : ''}</p>
       <div class="scene-steps" aria-label="${esc(t('pScreens'))}">${s.steps.map((st, i) => `<button type="button" class="step" data-step="${st.id}"><b>${i + 1}</b>${esc(L(st.label))}</button>`).join('')}</div>
     </article>`).join('');

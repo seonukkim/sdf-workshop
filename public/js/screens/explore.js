@@ -3,7 +3,8 @@
 // circles over the map; a picked one pins every place it vouches for, with its pictogram on the pin. Booking starts
 // from the floating 예약하기 button and runs on its own screens (book.js).
 
-import { S, t, L, chef, origin, followedChefs, followedOrigins, placesForChef, placesForOrigin, img, saveFollows, visiblePlaces, brandsOf } from '../store.js';
+import { S, t, L, chef, origin, followedChefs, followedOrigins, placesForChef, placesForOrigin, img, saveFollows, visiblePlaces, brandsOf, needsPass } from '../store.js';
+import { openPassSheet } from './pass.js';
 import { esc, ui, toast, $, eul, keepFocus } from '../util.js';
 import { mountMap } from '../map.js';
 import { face } from '../glyphs.js';
@@ -62,17 +63,22 @@ export function explore(root) {
 
   function modeCard() {
     const isVideo = ex.mode === 'video';
+    // a kitchen opened from elsewhere (지도에서 보기 on Home) shows in the row while it is picked, followed or not
+    const origins = [...followedOrigins(), ...[...ex.origins].filter((id) => !S.follows.origins.includes(id)).map(origin).filter(Boolean)];
+    const list = isVideo ? followedChefs() : origins;
     const items = isVideo
-      ? followedChefs().map((c) => avatar40({ face: face(c.icon, esc(L(c.initial))), on: ex.chefs.has(c.id), label: L(S.lang === 'ko' ? c.name : c.short), attrs: `data-chef="${c.id}" aria-pressed="${ex.chefs.has(c.id)}"` })).join('')
+      ? list.map((c) => avatar40({ face: face(c.icon, esc(L(c.initial))), on: ex.chefs.has(c.id), label: L(S.lang === 'ko' ? c.name : c.short), attrs: `data-chef="${c.id}" aria-pressed="${ex.chefs.has(c.id)}"` })).join('')
         + avatar40({ add: true, label: t('addChef'), attrs: 'data-add="chef"' })
-      : followedOrigins().map((o) => avatar40({ face: face(o.icon, esc(o.initial)), on: ex.origins.has(o.id), label: L(o.name), attrs: `data-origin="${o.id}" aria-pressed="${ex.origins.has(o.id)}"` })).join('')
+      : list.map((o) => avatar40({ face: face(o.icon, esc(o.initial)), on: ex.origins.has(o.id), label: L(o.name), attrs: `data-origin="${o.id}" aria-pressed="${ex.origins.has(o.id)}"` })).join('')
         + avatar40({ add: true, label: t('addOrigin'), attrs: 'data-add="origin"' });
+    // five chefs and the add circle sit 56 apart instead of 60 (Figma 패스 A 1435:2)
+    const tight = isVideo && list.length >= 5;
     return `<div class="seg">
         <button type="button" class="seg-item${isVideo ? ' on' : ''}" aria-pressed="${isVideo}" data-mode="video">${esc(t('modeVideo'))}</button>
         <button type="button" class="seg-item${!isVideo ? ' on' : ''}" aria-pressed="${!isVideo}" data-mode="origin">${esc(t('modeOrigin'))}</button>
       </div>
       <button type="button" class="collapse" id="collapse" aria-label="${esc(t('collapse'))}">${ui('collapse-up', 32)}</button>
-      <div class="av-row${isVideo ? '' : ' av-row--origin'}">${items}</div>`;
+      <div class="av-row${isVideo ? '' : ' av-row--origin'}${tight ? ' av-row--tight' : ''}">${items}</div>`;
   }
 
   // the card a pressed pin opens: photo, name, who recommended it (or the kitchen its chef came from), walk
@@ -142,7 +148,7 @@ export function explore(root) {
     const o = e.target.closest('[data-origin]');
     if (o) return toggleOrigin(o.dataset.origin);
     const a = e.target.closest('[data-add]');
-    if (a) return openAddSheet(a.dataset.add, refresh);
+    if (a) return addFlow(a.dataset.add, refresh);
     // collapse and expand hand the keyboard to each other
     if (e.target.closest('#collapse')) { ex.collapsed = true; refresh(); $('#expand', root).focus({ preventScroll: true }); return; }
     if (e.target.closest('#expand')) { ex.collapsed = false; refresh(); $('#collapse', root)?.focus({ preventScroll: true }); return; }
@@ -153,6 +159,12 @@ export function explore(root) {
 
   refresh();
   return () => map.destroy();
+}
+
+// "셰프 추가" anywhere: with the free chefs used up, the pass sheet comes first (Figma 패스 A 1435:2)
+export function addFlow(kind, after) {
+  if (kind === 'chef' && needsPass()) openPassSheet(() => openAddSheet(kind, after));
+  else openAddSheet(kind, after);
 }
 
 // "셰프 추가" / "출신 추가" sheet
@@ -178,6 +190,8 @@ export function openAddSheet(kind, after) {
     const b = e.target.closest('[data-follow]');
     if (!b) return;
     const id = b.dataset.follow;
+    // the sixth chef needs the pass; once it starts, the chef tapped is added
+    if (isChef && needsPass()) { openPassSheet(() => b.click()); return; }
     if (!followed.includes(id)) followed.push(id);
     saveFollows();
     const x = pool.find((y) => y.id === id);

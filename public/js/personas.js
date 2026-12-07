@@ -107,6 +107,17 @@ export const PERSONAS = {
           { id: 'book-done', label: { ko: '확정', en: 'Booked' } },
         ],
       },
+      {
+        // Figma v9 패스 D, B and A (frames 1464:2, 1461:14, 1435:2), added on 2026-12-08 with the pass.
+        id: 'pass',
+        title: { ko: '셰프 소식과 패스', en: 'Chef updates and Pass' },
+        text: { ko: '홈에서 송 셰프가 팔로워에게 먼저 보낸 가을 메뉴 소식을 보고, 그 화면에서 바로 예약 요청으로 넘어갔다. 셰프 다섯 명을 팔로우한 뒤 한 명을 더 추가하려고 하자, 월 3,000원 패스로 셰프를 무제한 팔로우할 수 있다는 안내가 나왔다.', en: 'On Home he saw the autumn menu Chef Song had sent to his followers first, and went straight from it to a table request. With five chefs followed, adding one more brought up Pass: unlimited chefs for ₩3,000 a month.' },
+        steps: [
+          { id: 'home-news', label: { ko: '홈 셰프 소식', en: 'Home updates' } },
+          { id: 'news', label: { ko: '셰프 소식', en: 'Update' } },
+          { id: 'pass-offer', label: { ko: '팔로우 한도', en: 'Follow limit' } },
+        ],
+      },
     ],
   },
 
@@ -202,6 +213,16 @@ export const PERSONAS = {
         steps: [
           { id: 'owner-profile', label: { ko: '이력 쓰기', en: 'Career' } },
           { id: 'origin-map', label: { ko: '지도에서 보기', en: 'On the map' } },
+        ],
+      },
+      {
+        // Figma v9 패스 C and 알림 (frames 1436:66, 1464:186), added on 2026-12-08 with the pass. Owners pay nothing.
+        id: 'news-owner',
+        title: { ko: '소식 보내기', en: 'Sending an update' },
+        text: { ko: '가을 메뉴를 시작하는 날, 송 사장은 사진 한 장과 몇 줄로 소식을 써서 팔로워 86명에게 먼저 보냈다. 팔로워의 잠금 화면에 바로 알림이 떴고, 알림을 누르면 소식과 예약 요청 버튼이 같이 보였다.', en: 'On the day his autumn menu started, Chef Song wrote a short update with one photo and sent it to his 86 followers first. It showed up on their lock screens right away, and tapping it opened the update with a button to request a table.' },
+        steps: [
+          { id: 'owner-news', label: { ko: '소식 쓰기', en: 'Write' } },
+          { id: 'alert', label: { ko: '팔로워 알림', en: 'Notification' } },
         ],
       },
     ],

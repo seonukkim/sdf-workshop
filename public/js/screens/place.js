@@ -6,6 +6,19 @@ import { bindLinks, chefBlock, price, setChrome } from '../ui.js';
 import { go, back } from '../router.js';
 import { face } from '../glyphs.js';
 
+// Booking from a place (its page, or a chef's update about it): the booking steps start with this place already
+// picked, among the places of the chef or kitchen it belongs to (Figma note 1269:10, 예약 흐름).
+export function bookFrom(p) {
+  S.book.from = p.id;
+  S.book.picks = [p.id];
+  S.book.run = null;
+  const o = originsOf(p)[0];
+  if (p.videos) { S.explore.mode = 'video'; S.explore.chefs.add(p.videos[0].chef); }
+  else if (o) { S.explore.mode = 'origin'; S.explore.origins.add(o); }
+  Object.assign(S.explore, { view: 'map', focus: null, collapsed: false });
+  go('/book');
+}
+
 export function placePage(root, id) {
   const p = place(id);
   if (!p) { go('/', { replace: true }); return null; }
@@ -59,16 +72,7 @@ export function placePage(root, id) {
     const w = e.target.closest('[data-watch]');
     if (w) { toast(t('playToast', { t: w.dataset.watch })); return; }
     if (e.target.closest('#back')) { back('/'); return; }
-    if (e.target.closest('#book')) {
-      // booking happens on the map: this place is picked there, under the chef or kitchen it belongs to
-      S.book.from = p.id;
-      S.book.picks = [p.id];
-      const o = originsOf(p)[0];
-      if (p.videos) { S.explore.mode = 'video'; S.explore.chefs.add(p.videos[0].chef); }
-      else if (o) { S.explore.mode = 'origin'; S.explore.origins.add(o); }
-      Object.assign(S.explore, { view: 'map', focus: null, collapsed: false });
-      go('/');
-    }
+    if (e.target.closest('#book')) bookFrom(p);
   });
   return null;
 }

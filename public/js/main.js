@@ -4,8 +4,9 @@ import { route, initRouter, render } from './router.js';
 import { explore, showOriginOnMap } from './screens/explore.js';
 import { placePage } from './screens/place.js';
 import { bookWhen, bookChoose, bookWait, bookDone } from './screens/book.js';
-import { home, chefs, bookings, me, search } from './screens/tabs.js';
+import { home, chefs, bookings, me, search, newsList } from './screens/tabs.js';
 import { ownerDm, ownerProfile } from './screens/owner.js';
+import { newsPage, composePage, lockPage } from './screens/pass.js';
 import { initPanel } from './panel.js';
 
 route(/^\/$/, explore);
@@ -28,6 +29,11 @@ route(/^\/book\/wait$/, bookWait);
 route(/^\/book\/done$/, bookDone);
 route(/^\/owner$/, ownerDm);
 route(/^\/owner\/profile$/, ownerProfile);
+// The pass (Figma v9 패스 frames): chef updates, the owner writing one, and the push on a follower's lock screen.
+route(/^\/news$/, newsList);
+route(/^\/news\/([\w-]+)$/, newsPage);
+route(/^\/owner\/news$/, composePage);
+route(/^\/alert$/, lockPage);
 
 // Wide screens show the phone in a frame (with the Figma status bar); phones get the app full screen.
 const FRAMED = window.matchMedia('(min-width: 600px)');
@@ -63,7 +69,7 @@ async function boot() {
 // them sideways; at either end the wheel scrolls the page as usual. Trackpads already scroll sideways.
 document.addEventListener('wheel', (e) => {
   if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
-  const strip = e.target.closest?.('.cond, .opts, .av-row');
+  const strip = e.target.closest?.('.cond, .opts, .av-row, .mychefs');
   if (!strip || strip.scrollWidth <= strip.clientWidth + 1) return;
   const end = strip.scrollWidth - strip.clientWidth - 1;
   if ((e.deltaY < 0 && strip.scrollLeft <= 0) || (e.deltaY > 0 && strip.scrollLeft >= end)) return;

@@ -24,12 +24,18 @@ export function lsSet(key, value) {
 const okLang = (v) => (v === 'ko' || v === 'en' ? v : null);
 const deviceLang = () => (/^ko\b/i.test(navigator.languages?.[0] || navigator.language || '') ? 'ko' : 'en');
 
-const DEFAULT_FOLLOWS = { chefs: ['baek', 'sung', 'jung', 'ahn'], origins: ['a', 'b', 'c', 'f'] };
+// As Figma v9 draws them: four chefs on the map (1258:3), kitchens A, B and C (1258:538), and 송 셰프, a restaurant
+// chef followed for his updates (패스 D 1464:2). Stored under tmc9 so visitors from before v9 start from these.
+const DEFAULT_FOLLOWS = { chefs: ['baek', 'sung', 'jung', 'ahn'], origins: ['a', 'b', 'c'], cooks: ['song'] };
+// Five chefs are free; more need the pass (₩3,000 a month, Figma 패스 A 1435:2). Owners pay nothing and get no share.
+export const FREE_CHEFS = 5;
 
 export const S = {
   data: null,
   lang: okLang(qs.get('lang')) || okLang(lsGet('tmc8.lang', null)) || deviceLang(),
-  follows: lsGet('tmc8.follows', null) || structuredClone(DEFAULT_FOLLOWS),
+  follows: { ...structuredClone(DEFAULT_FOLLOWS), ...lsGet('tmc9.follows', {}) },
+  pass: lsGet('tmc9.pass', false),
+  sent: null, // the update 송 사장 sent in this visit (패스 C): { text, at }
   explore: {
     mode: 'video',
     chefs: new Set(['baek', 'sung']),
@@ -69,7 +75,17 @@ export function setLang(lang) {
   emit('lang');
 }
 
-export function saveFollows() { lsSet('tmc8.follows', S.follows); }
+// Today in Korea, for the lock screen (Figma 1464:186 shows "12월 7일 (월)")
+export function seoulDate() {
+  const now = new Date();
+  const get = (opt, loc = 'en-US') => new Intl.DateTimeFormat(loc, { timeZone: 'Asia/Seoul', ...opt }).format(now);
+  return { m: Number(get({ month: 'numeric' })), d: Number(get({ day: 'numeric' })), w: get({ weekday: 'short' }, 'ko-KR'), weekday: get({ weekday: 'long' }), month: get({ month: 'long' }) };
+}
+
+export function saveFollows() { lsSet('tmc9.follows', S.follows); }
+export function savePass() { lsSet('tmc9.pass', S.pass); }
+// the free follows are used up: one more chef needs the pass
+export const needsPass = () => !S.pass && S.follows.chefs.length >= FREE_CHEFS;
 export function saveBooking() { lsSet('tmc8.booking', S.booking); }
 export function saveOwner() { lsSet('tmc8.owner', S.owner.profile); }
 
@@ -82,6 +98,13 @@ export const origin = (id) => allOrigins().find((o) => o.id === id);
 
 export const followedChefs = () => S.follows.chefs.map(chef).filter(Boolean);
 export const followedOrigins = () => S.follows.origins.map(origin).filter(Boolean);
+export const cook = (id) => (S.data.cooks || []).find((c) => c.id === id);
+export const followedCooks = () => (S.follows.cooks || []).map(cook).filter(Boolean);
+// updates from the chefs you follow, newest first; the one 송 사장 sends in this visit replaces his sample text
+export function updates() {
+  const mine = new Set(S.follows.cooks || []);
+  return (S.data.news || []).filter((n) => mine.has(n.cook)).map((n) => (S.sent && n.cook === 'song' ? { ...n, text: { ko: S.sent.text, en: S.sent.text }, hoursAgo: 0 } : n));
+}
 
 // The owner's own edits (owner screens) replace the bistro's chef card everywhere.
 export function chefOf(p) {
@@ -135,4 +158,7 @@ export function resetDemo() {
   S.owner.dm = null;
   S.follows = structuredClone(DEFAULT_FOLLOWS);
   saveFollows();
+  S.pass = false;
+  savePass();
+  S.sent = null;
 }

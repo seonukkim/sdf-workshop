@@ -5,8 +5,12 @@ import { esc, ui, comma, $, focusKey } from './util.js';
 import { go } from './router.js';
 import { glyph, face } from './glyphs.js';
 
-export function setChrome({ light = false } = {}) {
-  document.getElementById('phone')?.classList.toggle('sb-light', light);
+// The desktop frame's status bar and home indicator: white over photos and the lock screen, dark elsewhere.
+export function setChrome({ light = false, indicator = 'dark' } = {}) {
+  const phone = document.getElementById('phone');
+  phone?.classList.toggle('sb-light', light);
+  phone?.classList.toggle('hi-light', indicator !== 'dark');
+  phone?.classList.toggle('hi-lock', indicator === 'lock');
 }
 
 // ---------------------------------------------------------------- bottom navigation
@@ -112,7 +116,7 @@ export function lineageRow(p) {
   const kitchen = e?.org ? origin(e.org) : null;
   const tile = src
     ? `<span class="lrow-tile"><img src="${src}" alt="" loading="lazy"></span>`
-    : `<span class="lrow-tile thumb-none" aria-hidden="true">${face(kitchen?.icon || p.icon, esc(L(p.name).slice(0, 1)))}</span>`;
+    : `<span class="lrow-tile thumb-none" aria-hidden="true">${face(kitchen?.tile || kitchen?.icon || p.icon, esc(L(p.name).slice(0, 1)))}</span>`;
   return `<a class="lrow" href="/place/${p.id}" data-go="/place/${p.id}">
     ${tile}
     <span class="lrow-text">

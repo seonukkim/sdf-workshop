@@ -35,10 +35,11 @@ export const GLYPHS = {
     <path d="M-3-1.2H3l.9 6.5A1.5 1.5 0 0 1 2.4 7h-4.8a1.5 1.5 0 0 1-1.5-1.7z"/></g>
     <circle cx="5.5" cy="18" r="1.3"/><circle cx="9.3" cy="18.9" r="1.15"/><circle cx="6.8" cy="21.7" r="1.15"/>`,
 
-  // 이연복, Chinese food: a wok over a high flame
-  wok: `<path d="M2.8 5.4h14.4c0 3.6-3.2 6-7.2 6s-7.2-2.4-7.2-6z"/>
-    <path ${LINE} stroke-width="2.2" d="M16.8 6.4l4.6-2.4"/>
-    <path d="M10 13c1.5 1.3 2.4 2.7 2.5 4.3.7-.4 1.1-1 1.3-2 1.2 1.3 2 2.6 1.6 4.7H4.6c-.4-2.1.4-3.4 1.6-4.7.2 1 .6 1.6 1.3 2 .1-1.6 1-3 2.5-4.3z"/>`,
+  // 이연복, Chinese food: a wok with three pieces tossed above it (drawn after Figma v9 1448:2)
+  wok: `<g transform="scale(1.0909)"><path d="M1.5 9.5h16c0 4.4-3.6 8-8 8s-8-3.6-8-8z"/>
+    <path d="M17 9.5l3.6-1.3c.6-.2 1.1.1 1.2.6.1.5-.2 1-.7 1.2l-3.7 1.3z"/>
+    <circle cx="7.5" cy="5.7" r="1.5"/><circle cx="11.5" cy="3.7" r="1.3"/><circle cx="14.7" cy="6.3" r="1.1"/>
+    <path ${CUT} stroke-width="1.5" d="M4.5 11.8q.3 1.8 2.1 2.9"/></g>`,
 
   // 또간집, "the place I went back to": a house inside a turning arrow
   again: `<path ${LINE} stroke-width="2" d="M20 12a8 8 0 1 1-2.34-5.66"/>

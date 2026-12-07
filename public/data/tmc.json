@@ -152,6 +152,25 @@
       }
     }
   ],
+  "cooks": [
+    {
+      "id": "song",
+      "name": {
+        "ko": "송 셰프",
+        "en": "Chef Song"
+      },
+      "short": {
+        "ko": "송 셰프",
+        "en": "Song"
+      },
+      "initial": {
+        "ko": "송",
+        "en": "S"
+      },
+      "place": "bistro-song",
+      "followers": 86
+    }
+  ],
   "origins": [
     {
       "id": "a",
@@ -164,7 +183,8 @@
       "about": {
         "ko": "미쉐린 2스타 프렌치 레스토랑",
         "en": "French restaurant with 2 Michelin stars"
-      }
+      },
+      "tile": "cloche"
     },
     {
       "id": "b",
@@ -1064,6 +1084,19 @@
       "reply": {
         "answer": "no",
         "after": 5
+      }
+    }
+  ],
+  "news": [
+    {
+      "id": "song-autumn",
+      "cook": "song",
+      "place": "bistro-song",
+      "img": "/img/store/bistro-song-dish-1536.webp",
+      "hoursAgo": 2,
+      "text": {
+        "ko": "이번 주부터 가을 메뉴를 시작해요.\n팔로워분들께 먼저 알려 드려요.\n\n가을 플레이트 42,000원",
+        "en": "Our autumn menu starts this week.\nTelling my followers first.\n\nAutumn plate ₩ 42,000"
       }
     }
   ]
